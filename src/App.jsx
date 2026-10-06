@@ -1,7 +1,27 @@
 import './App.css'
 import FeatureCard from './components/FeatureCard'
+import PricingCard from './components/PricingCard'
 
 function App() {
+
+  const plans = [
+    {
+      plan: 'Free',
+      price: '₹0',
+      description: 'Track up to 3 habits'
+    },
+    {
+      plan: 'Pro',
+      price: '₹99/month',
+      description: 'Unlimited habits and streaks'
+    },
+    {
+      plan: 'Premium',
+      price: '₹199/month',
+      description: 'Analytics and premium features'
+    }
+  ]
+
   return (
     <>
       <nav className="navbar">
@@ -39,6 +59,19 @@ function App() {
             title="Monitor Progress"
             description="See how much you improve over time."
           />
+        </div>
+
+        <h2>Pricing</h2>
+
+        <div className="pricing-section">
+          {plans.map((plan, index) => (
+            <PricingCard
+              key={index}
+              plan={plan.plan}
+              price={plan.price}
+              description={plan.description}
+            />
+          ))}
         </div>
       </div>
     </>
