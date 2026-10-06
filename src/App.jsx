@@ -22,6 +22,22 @@ function App() {
         </p>
 
         <button>Get Started</button>
+        <div className="features">
+  <div className="feature-card">
+    <h3>Track Daily Habits</h3>
+    <p>Record your habits every day.</p>
+  </div>
+
+  <div className="feature-card">
+    <h3>Build Streaks</h3>
+    <p>Stay consistent and grow your streak.</p>
+  </div>
+
+  <div className="feature-card">
+    <h3>Monitor Progress</h3>
+    <p>See how much you improve over time.</p>
+  </div>
+</div>
       </div>
     </>
   )
