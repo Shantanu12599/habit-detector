@@ -1,4 +1,5 @@
 import './App.css'
+import FeatureCard from './components/FeatureCard'
 
 function App() {
   return (
@@ -22,22 +23,23 @@ function App() {
         </p>
 
         <button>Get Started</button>
+
         <div className="features">
-  <div className="feature-card">
-    <h3>Track Daily Habits</h3>
-    <p>Record your habits every day.</p>
-  </div>
+          <FeatureCard
+            title="Track Daily Habits"
+            description="Record your habits every day."
+          />
 
-  <div className="feature-card">
-    <h3>Build Streaks</h3>
-    <p>Stay consistent and grow your streak.</p>
-  </div>
+          <FeatureCard
+            title="Build Streaks"
+            description="Stay consistent and grow your streak."
+          />
 
-  <div className="feature-card">
-    <h3>Monitor Progress</h3>
-    <p>See how much you improve over time.</p>
-  </div>
-</div>
+          <FeatureCard
+            title="Monitor Progress"
+            description="See how much you improve over time."
+          />
+        </div>
       </div>
     </>
   )
