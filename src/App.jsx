@@ -1,17 +1,10 @@
-import './App.css'
+<div className="container">
+  <h1>Habit Detector</h1>
 
-function App() {
-  return (
-    <div className="container">
-      <h1>Habit Detector</h1>
+  <p>
+    Track your habits, build consistency,
+    and become the best version of yourself.
+  </p>
 
-      <p>
-        Build Better Habits Every Day and Track Your Progress.
-      </p>
-
-      <button>Get Started</button>
-    </div>
-  )
-}
-
-export default App
+  <button>Get Started</button>
+</div>
