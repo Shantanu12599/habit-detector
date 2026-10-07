@@ -1,6 +1,9 @@
 import './App.css'
 import FeatureCard from './components/FeatureCard'
 import PricingCard from './components/PricingCard'
+import { BrowserRouter, Routes, Route, Link } from 'react-router-dom'
+import Home from './pages/Home'
+import Login from './pages/Login'
 
 function App() {
 
@@ -22,60 +25,21 @@ function App() {
     }
   ]
 
-  return (
-    <>
-      <nav className="navbar">
-        <h2>Habit Detector</h2>
+return (
+  <BrowserRouter>
 
-        <div className="nav-links">
-          <a href="#">Features</a>
-          <a href="#">Pricing</a>
-          <a href="#">Login</a>
-        </div>
-      </nav>
+    <nav>
+      <Link to="/">Home</Link> |{" "}
+      <Link to="/login">Login</Link>
+    </nav>
 
-      <div className="container">
-        <h1>Habit Detector</h1>
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/login" element={<Login />} />
+    </Routes>
 
-        <p>
-          Track your habits, build consistency,
-          and become the best version of yourself.
-        </p>
-
-        <button>Get Started</button>
-
-        <div className="features">
-          <FeatureCard
-            title="Track Daily Habits"
-            description="Record your habits every day."
-          />
-
-          <FeatureCard
-            title="Build Streaks"
-            description="Stay consistent and grow your streak."
-          />
-
-          <FeatureCard
-            title="Monitor Progress"
-            description="See how much you improve over time."
-          />
-        </div>
-
-        <h2>Pricing</h2>
-
-        <div className="pricing-section">
-          {plans.map((plan, index) => (
-            <PricingCard
-              key={index}
-              plan={plan.plan}
-              price={plan.price}
-              description={plan.description}
-            />
-          ))}
-        </div>
-      </div>
-    </>
-  )
+  </BrowserRouter>
+)
 }
 
 export default App
