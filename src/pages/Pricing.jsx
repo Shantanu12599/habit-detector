@@ -20,10 +20,11 @@ function Pricing() {
     }
   ]
 
-  return (
-    <div>
-      <h1>Pricing</h1>
+return (
+  <div>
+    <h1>Pricing</h1>
 
+    <div className="pricing-container">
       {plans.map((plan, index) => (
         <PricingCard
           key={index}
@@ -33,7 +34,9 @@ function Pricing() {
         />
       ))}
     </div>
-  )
+
+  </div>
+)
 }
 
 export default Pricing

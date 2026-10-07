@@ -103,3 +103,13 @@ button:hover {
   border-radius: 10px;
   width: 220px;
 }
+
+.features-container {
+  display: flex;
+  gap: 20px;
+}
+
+.pricing-container {
+  display: flex;
+  gap: 20px;
+}
