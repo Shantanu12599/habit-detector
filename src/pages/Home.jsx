@@ -1,9 +1,20 @@
 
+import { Link } from 'react-router-dom'
 function Home() {
   return (
-    <div>
-      <h1>Welcome to Habit Detector</h1>
-      <p>Track your habits and build consistency.</p>
+    <div className="home">
+
+      <h1>Habit Detector</h1>
+
+      <p>
+        Track your habits, build consistency,
+        and become the best version of yourself.
+      </p>
+
+      <Link to="/features">
+  <button>Get Started</button>
+       </Link>
+
     </div>
   )
 }

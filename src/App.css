@@ -113,3 +113,24 @@ button:hover {
   display: flex;
   gap: 20px;
 }
+
+.home {
+  text-align: center;
+  margin-top: 60px;
+}
+
+.home h1 {
+  font-size: 3rem;
+}
+
+.home p {
+  font-size: 1.2rem;
+  max-width: 600px;
+  margin: 20px auto;
+}
+
+.home button {
+  padding: 12px 24px;
+  font-size: 1rem;
+  cursor: pointer;
+}
