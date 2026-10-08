@@ -10,14 +10,55 @@ function Dashboard() {
     return
   }
 
-  setHabits([...habits, habit])
+setHabits([
+  ...habits,
+  {
+    name: habit,
+    completed: false
+  }
+])
   setHabit('')
 }
+
+ function toggleHabit(index) {
+  const updatedHabits = [...habits]
+
+     updatedHabits[index].completed =
+    !updatedHabits[index].completed
+
+  setHabits(updatedHabits)
+}
+
+const totalHabits = habits.length
+
+const completedHabits = habits.filter(
+  habit => habit.completed
+).length
+
+const remainingHabits =
+totalHabits - completedHabits
 
   return (
   <div>
     <h1>Dashboard</h1>
+   <div className="stats-container">
 
+  <div className="stat-card">
+    <h3>Total Habits</h3>
+    <p>{totalHabits}</p>
+  </div>
+
+  <div className="stat-card">
+    <h3>Completed</h3>
+    <p>{completedHabits}</p>
+  </div>
+
+  <div className="stat-card">
+    <h3>Remaining</h3>
+    <p>{remainingHabits}</p>
+  </div>
+
+</div>
     <input
       type="text"
       placeholder="Enter a habit"
@@ -34,7 +75,14 @@ function Dashboard() {
 
 <ul>
   {habits.map((item, index) => (
-    <li key={index}>{item}</li>
+   <li key={index}>
+  <input
+  type="checkbox"
+  checked={item.completed}
+  onChange={() => toggleHabit(index)}
+/>
+  {item.name}
+</li>
   ))}
 </ul>
   </div>
