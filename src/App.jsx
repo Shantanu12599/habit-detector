@@ -11,12 +11,16 @@ function App() {
 return (
   <BrowserRouter>
 
-  <nav>
-  <Link to="/">Home</Link> |{" "}
-  <Link to="/features">Features</Link> |{" "}
-  <Link to="/pricing">Pricing</Link> |{" "}
-  <Link to="/login">Login</Link>
-   </nav>
+<nav className="navbar">
+  <h2 className="logo">Habit Detector</h2>
+
+    <div className="nav-links">
+    <Link to="/">Home</Link>
+    <Link to="/features">Features</Link>
+    <Link to="/pricing">Pricing</Link>
+    <Link to="/login">Login</Link>
+  </div>
+</nav>
 
 <Routes>
   <Route path="/" element={<Home />} />
