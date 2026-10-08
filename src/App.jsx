@@ -4,6 +4,7 @@ import Home from './pages/Home'
 import Login from './pages/Login'
 import Features from './pages/Features'
 import Pricing from './pages/Pricing'
+import Dashboard from './pages/Dashboard'
 
 function App() {
 
@@ -18,6 +19,7 @@ return (
     <Link to="/">Home</Link>
     <Link to="/features">Features</Link>
     <Link to="/pricing">Pricing</Link>
+    <Link to="/dashboard">Dashboard</Link>
     <Link to="/login">Login</Link>
   </div>
 </nav>
@@ -27,6 +29,7 @@ return (
   <Route path="/features" element={<Features />} />
   <Route path="/pricing" element={<Pricing />} />
   <Route path="/login" element={<Login />} />
+  <Route path="/dashboard" element={<Dashboard />} />
 </Routes>
 
   </BrowserRouter>
