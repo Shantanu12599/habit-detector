@@ -38,6 +38,11 @@ const completedHabits = habits.filter(
 const remainingHabits =
 totalHabits - completedHabits
 
+const completionPercentage =
+  totalHabits === 0
+    ? 0
+    : Math.round((completedHabits / totalHabits) * 100)
+
   return (
   <div>
     <h1>Dashboard</h1>
@@ -58,6 +63,25 @@ totalHabits - completedHabits
     <p>{remainingHabits}</p>
   </div>
 
+  <div className="stat-card">
+    <h3>Progress</h3>
+    <p>{completionPercentage}%</p>
+  </div>
+
+</div>
+
+ <div className="progress-section">
+  <div className="progress-header">
+    <h3>Today's Progress</h3>
+    <span>{completionPercentage}%</span>
+  </div>
+
+  <div className="progress-bar">
+    <div
+      className="progress-fill"
+      style={{ width: `${completionPercentage}%` }}
+    ></div>
+  </div>
 </div>
     <input
       type="text"
@@ -80,7 +104,7 @@ totalHabits - completedHabits
   type="checkbox"
   checked={item.completed}
   onChange={() => toggleHabit(index)}
-/>
+   />
   {item.name}
 </li>
   ))}
