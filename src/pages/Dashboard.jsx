@@ -92,6 +92,23 @@ function toggleHabit(index) {
 }
 
 
+function getWeeklyProgress(item) {
+  const completedThisWeek = weekDates.filter(date =>
+    item.completedDates.includes(date)
+  ).length
+
+  const percentage = Math.round(
+    (completedThisWeek / 7) * 100
+  )
+
+  return {
+    completed: completedThisWeek,
+    percentage: percentage
+  }
+}
+
+
+
 
 const totalHabits = habits.length
 
@@ -201,20 +218,41 @@ const completionPercentage =
 </div>
 
 
-    <h2>My Habits</h2>
+   
+<h2>My Habits</h2>
 
 <ul>
-  {habits.map((item, index) => (
-   <li key={index}>
-  <input
-  type="checkbox"
- checked={item.completedDates.includes(selectedDate)}
-  onChange={() => toggleHabit(index)}
-   />
-  {item.name}
-</li>
-  ))}
+  {habits.map((item, index) => {
+    const weeklyProgress = getWeeklyProgress(item)
+
+    return (
+      <li key={index}>
+        <input
+          type="checkbox"
+          checked={item.completedDates.includes(selectedDate)}
+          onChange={() => toggleHabit(index)}
+        />
+
+        <strong>{item.name}</strong>
+
+        <p>
+          Weekly consistency: {weeklyProgress.completed}/7 days
+          ({weeklyProgress.percentage}%)
+        </p>
+
+        <div className="progress-bar">
+          <div
+            className="progress-fill"
+            style={{
+              width: `${weeklyProgress.percentage}%`
+            }}
+          ></div>
+        </div>
+      </li>
+    )
+  })}
 </ul>
+
   </div>
 )
 }
