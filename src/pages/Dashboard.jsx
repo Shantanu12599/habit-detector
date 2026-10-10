@@ -4,7 +4,50 @@ function Dashboard() {
 
     const [habit, setHabit] = useState('')
     const [habits, setHabits] = useState([])
-    
+  
+    const now = new Date()
+
+   const today = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, '0'),
+    String(now.getDate()).padStart(2, '0')
+   
+   ].join('-')
+
+   const [selectedDate, setSelectedDate] = useState(today)
+
+    const formattedDate = new Date().toLocaleDateString('en-IN', {
+       weekday: 'long',
+       year: 'numeric',
+       month: 'long',
+       day: 'numeric'
+       })
+
+       
+const weekDates = []
+
+const currentDate = new Date()
+const dayOfWeek = currentDate.getDay()
+
+const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek
+
+const monday = new Date(currentDate)
+monday.setDate(currentDate.getDate() + mondayOffset)
+
+for (let i = 0; i < 7; i++) {
+  const date = new Date(monday)
+  date.setDate(monday.getDate() + i)
+
+  const dateString = [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, '0'),
+    String(date.getDate()).padStart(2, '0')
+  ].join('-')
+
+  weekDates.push(dateString)
+}
+
+
    function addHabit() {
   if (habit.trim() === '') {
     return
@@ -14,38 +57,56 @@ setHabits([
   ...habits,
   {
     name: habit,
-    completed: false
+    completedDates: []
   }
 ])
   setHabit('')
 }
 
- function toggleHabit(index) {
-  const updatedHabits = [...habits]
 
-     updatedHabits[index].completed =
-    !updatedHabits[index].completed
+function toggleHabit(index) {
+  const updatedHabits = [...habits]
+  const completedDates = [
+    ...updatedHabits[index].completedDates
+  ]
+
+  if (completedDates.includes(selectedDate)) {
+    updatedHabits[index].completedDates =
+      completedDates.filter(date => date !== selectedDate)
+  } else {
+    updatedHabits[index].completedDates = [
+      ...completedDates,
+      selectedDate
+    ]
+  }
 
   setHabits(updatedHabits)
 }
 
+
+
 const totalHabits = habits.length
 
 const completedHabits = habits.filter(
-  habit => habit.completed
+  habit => habit.completedDates.includes(selectedDate)
 ).length
 
 const remainingHabits =
-totalHabits - completedHabits
+  totalHabits - completedHabits
 
 const completionPercentage =
   totalHabits === 0
     ? 0
     : Math.round((completedHabits / totalHabits) * 100)
 
+
+
+
   return (
   <div>
     <h1>Dashboard</h1>
+    <p className="current-date">{formattedDate}</p>
+
    <div className="stats-container">
 
   <div className="stat-card">
@@ -72,7 +133,9 @@ const completionPercentage =
 
  <div className="progress-section">
   <div className="progress-header">
-    <h3>Today's Progress</h3>
+   <h3>
+  {selectedDate === today ? "Today's Progress" : 'Selected Day Progress'}
+</h3>
     <span>{completionPercentage}%</span>
   </div>
 
@@ -95,6 +158,36 @@ const completionPercentage =
     </button>
 
     <p>Current Habit: {habit}</p>
+    
+
+<div className="weekly-calendar">
+  <h2>This Week</h2>
+
+  <div className="week-days">
+    {weekDates.map((date) => (
+      <div
+        className={`week-day ${
+          selectedDate === date ? 'selected-day' : ''
+        }`}
+        key={date}
+        onClick={() => setSelectedDate(date)}
+      >
+        <span>
+          {new Date(`${date}T12:00:00`).toLocaleDateString(
+            'en-IN',
+            { weekday: 'short' }
+          )}
+        </span>
+
+        <strong>
+          {new Date(`${date}T12:00:00`).getDate()}
+        </strong>
+      </div>
+    ))}
+  </div>
+</div>
+
+
     <h2>My Habits</h2>
 
 <ul>
@@ -102,7 +195,7 @@ const completionPercentage =
    <li key={index}>
   <input
   type="checkbox"
-  checked={item.completed}
+ checked={item.completedDates.includes(selectedDate)}
   onChange={() => toggleHabit(index)}
    />
   {item.name}
