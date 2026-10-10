@@ -190,6 +190,11 @@ const completionPercentage =
         <strong>
           {new Date(`${date}T12:00:00`).getDate()}
         </strong>
+        {habits.some(habit =>
+          habit.completedDates.includes(date)
+          ) && (
+         <span className="day-completed">✓</span>
+         )}
       </div>
     ))}
   </div>
