@@ -328,3 +328,64 @@ button:hover {
   font-weight: bold;
   line-height: 1;
 }
+
+
+.monthly-calendar {
+  margin: 24px 0;
+  max-width: 700px;
+}
+
+.calendar-weekdays,
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.calendar-weekdays {
+  margin-bottom: 8px;
+  text-align: center;
+  font-weight: 600;
+}
+
+.calendar-cell {
+  min-height: 65px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  background: white;
+  color: #222;
+}
+
+.calendar-cell {
+  position: relative;
+  cursor: pointer;
+  flex-direction: column;
+  gap: 6px;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.calendar-cell:not(.empty-cell):hover {
+  border-color: #2563eb;
+  background-color: #eff6ff;
+}
+
+.calendar-cell.selected-day {
+  border: 2px solid #2563eb;
+  background-color: #dbeafe;
+  color: #1d4ed8;
+  font-weight: 700;
+}
+
+.calendar-cell.empty-cell {
+  border-color: transparent;
+  background: transparent;
+  cursor: default;
+}
+
+.calendar-cell .day-completed {
+  color: #16a34a;
+  font-weight: 700;
+}

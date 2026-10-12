@@ -24,6 +24,41 @@ useEffect(() => {
 
    const [selectedDate, setSelectedDate] = useState(today)
 
+   const [displayedMonth, setDisplayedMonth] = useState(new Date())
+
+   const monthYear = displayedMonth.toLocaleDateString('en-IN', {
+      month: 'long',
+      year: 'numeric'
+     })
+
+     
+   const daysInMonth = new Date(
+    displayedMonth.getFullYear(),
+    displayedMonth.getMonth() + 1,
+  0
+   ).getDate()
+
+   const firstDayOfMonth = new Date(
+    displayedMonth.getFullYear(),
+    displayedMonth.getMonth(),
+  1
+   ).getDay()
+
+    const startingDay = firstDayOfMonth === 0
+  ? 6
+  : firstDayOfMonth - 1
+
+  
+const calendarDays = [
+  ...Array(startingDay).fill(null),
+  ...Array.from(
+    { length: daysInMonth },
+    (_, index) => index + 1
+  )
+]
+
+
+
     const formattedDate = new Date().toLocaleDateString('en-IN', {
        weekday: 'long',
        year: 'numeric',
@@ -108,6 +143,24 @@ function getWeeklyProgress(item) {
 }
 
 
+function previousMonth() {
+  setDisplayedMonth(new Date(
+    displayedMonth.getFullYear(),
+    displayedMonth.getMonth() - 1,
+    1
+  ))
+}
+
+function nextMonth() {
+  setDisplayedMonth(new Date(
+    displayedMonth.getFullYear(),
+    displayedMonth.getMonth() + 1,
+    1
+  ))
+}
+
+
+
 
 
 const totalHabits = habits.length
@@ -130,6 +183,65 @@ const completionPercentage =
   return (
   <div>
     <h1>Dashboard</h1>
+    
+<div className="month-navigation">
+  <button onClick={previousMonth}>
+    ← Previous
+  </button>
+
+  <h2>{monthYear}</h2>
+
+  <button onClick={nextMonth}>
+    Next →
+  </button>
+</div>
+
+
+<div className="monthly-calendar">
+  <div className="calendar-weekdays">
+    {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(day => (
+      <div key={day}>{day}</div>
+    ))}
+  </div>
+
+ 
+<div className="calendar-grid">
+  {calendarDays.map((day, index) => {
+    if (day === null) {
+      return <div key={index} className="calendar-cell empty-cell"></div>
+    }
+
+    const dateString = [
+      displayedMonth.getFullYear(),
+      String(displayedMonth.getMonth() + 1).padStart(2, '0'),
+      String(day).padStart(2, '0')
+    ].join('-')
+
+    const isSelected = selectedDate === dateString
+
+    const hasCompletedHabit = habits.some(item =>
+      item.completedDates.includes(dateString)
+    )
+
+    return (
+      <div
+        key={index}
+        className={`calendar-cell ${isSelected ? 'selected-day' : ''}`}
+        onClick={() => setSelectedDate(dateString)}
+      >
+        <span>{day}</span>
+
+        {hasCompletedHabit && (
+          <span className="day-completed">✓</span>
+        )}
+      </div>
+    )
+  })}
+</div>
+
+</div>
+
+
     <p className="current-date">{formattedDate}</p>
 
    <div className="stats-container">
