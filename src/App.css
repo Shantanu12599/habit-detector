@@ -389,3 +389,27 @@ button:hover {
   color: #16a34a;
   font-weight: 700;
 }
+
+
+.habit-streak {
+  display: inline-block;
+  margin: 6px 0;
+  padding: 5px 10px;
+  border-radius: 20px;
+  background-color: #fff7ed;
+  color: #c2410c;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.habit-longest-streak {
+  display: inline-block;
+  margin: 6px 0;
+  padding: 5px 10px;
+  border-radius: 20px;
+  background-color: #eff6ff;
+  color: #1d4ed8;
+  font-size: 14px;
+  font-weight: 600;
+}
+

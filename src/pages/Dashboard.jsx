@@ -143,6 +143,78 @@ function getWeeklyProgress(item) {
 }
 
 
+function getCurrentStreak(item) {
+  const completedDates = item.completedDates
+
+  const dateToString = (date) => [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, '0'),
+    String(date.getDate()).padStart(2, '0')
+  ].join('-')
+
+  const currentDate = new Date()
+  const todayString = dateToString(currentDate)
+
+  const yesterday = new Date(currentDate)
+  yesterday.setDate(yesterday.getDate() - 1)
+
+  const yesterdayString = dateToString(yesterday)
+
+  if (
+    !completedDates.includes(todayString) &&
+    !completedDates.includes(yesterdayString)
+  ) {
+    return 0
+  }
+
+  let streak = 0
+  const checkDate = new Date(currentDate)
+
+  if (!completedDates.includes(todayString)) {
+    checkDate.setDate(checkDate.getDate() - 1)
+  }
+
+  while (completedDates.includes(dateToString(checkDate))) {
+    streak++
+    checkDate.setDate(checkDate.getDate() - 1)
+  }
+
+  return streak
+}
+
+
+function getLongestStreak(item) {
+  const dates = [...new Set(item.completedDates)].sort()
+
+  let longestStreak = 0
+  let currentStreak = 0
+  let previousDate = null
+
+  for (const dateString of dates) {
+    const currentDate = new Date(`${dateString}T12:00:00`)
+
+    if (previousDate === null) {
+      currentStreak = 1
+    } else {
+      const difference =
+        (currentDate - previousDate) / (1000 * 60 * 60 * 24)
+
+      if (difference === 1) {
+        currentStreak++
+      } else {
+        currentStreak = 1
+      }
+    }
+
+    longestStreak = Math.max(longestStreak, currentStreak)
+    previousDate = currentDate
+  }
+
+  return longestStreak
+}
+
+
+
 function previousMonth() {
   setDisplayedMonth(new Date(
     displayedMonth.getFullYear(),
@@ -351,6 +423,18 @@ const completionPercentage =
           Weekly consistency: {weeklyProgress.completed}/7 days
           ({weeklyProgress.percentage}%)
         </p>
+
+        
+<p className="habit-streak">
+  🔥 Current streak: {getCurrentStreak(item)} days
+</p>
+
+
+<p className="habit-longest-streak">
+  🏆 Longest streak: {getLongestStreak(item)} days
+</p>
+
+
 
         <div className="progress-bar">
           <div
