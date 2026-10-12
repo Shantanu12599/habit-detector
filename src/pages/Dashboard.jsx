@@ -1,5 +1,6 @@
 
 import { useState, useEffect } from 'react'
+import DonutChart from '../components/DonutChart'
 function Dashboard() {
 
     const [habit, setHabit] = useState('')
@@ -419,35 +420,48 @@ const completionPercentage =
 
         <strong>{item.name}</strong>
 
-        <p>
-          Weekly consistency: {weeklyProgress.completed}/7 days
-          ({weeklyProgress.percentage}%)
-        </p>
-
-        
-<p className="habit-streak">
-  🔥 Current streak: {getCurrentStreak(item)} days
-</p>
-
-
-<p className="habit-longest-streak">
-  🏆 Longest streak: {getLongestStreak(item)} days
-</p>
-
-
-
-        <div className="progress-bar">
-          <div
-            className="progress-fill"
-            style={{
-              width: `${weeklyProgress.percentage}%`
-            }}
-          ></div>
-        </div>
-      </li>
+       </li>
     )
   })}
 </ul>
+
+<h2>Weekly Habit Analytics</h2>
+
+
+<div className="weekly-analytics">
+  {habits.map((item, index) => {
+    const weeklyProgress = getWeeklyProgress(item)
+
+    return (
+      <div className="analytics-card" key={index}>
+        <h3>{item.name}</h3>
+
+        <div className="analytics-card-content">
+          <DonutChart
+            percentage={weeklyProgress.percentage}
+          />
+
+          <div className="analytics-streaks">
+            <p>
+              🔥 Current streak
+              <strong>{getCurrentStreak(item)} days</strong>
+            </p>
+
+            <p>
+              🏆 Longest streak
+              <strong>{getLongestStreak(item)} days</strong>
+            </p>
+          </div>
+        </div>
+
+        <p>
+          {weeklyProgress.completed} of 7 days completed
+        </p>
+      </div>
+    )
+  })}
+</div>
+
 
   </div>
 )
