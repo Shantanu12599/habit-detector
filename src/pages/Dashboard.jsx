@@ -128,6 +128,34 @@ function toggleHabit(index) {
 }
 
 
+function deleteHabit(index) {
+  const updatedHabits = habits.filter(
+    (_, i) => i !== index
+  )
+
+  setHabits(updatedHabits)
+}
+
+
+function editHabit(index) {
+  const newName = prompt('Enter the new habit name:')
+
+  if (newName === null || newName.trim() === '') {
+    return
+  }
+
+  const updatedHabits = [...habits]
+
+  updatedHabits[index] = {
+    ...updatedHabits[index],
+    name: newName.trim()
+  }
+
+  setHabits(updatedHabits)
+}
+
+
+
 function getWeeklyProgress(item) {
   const completedThisWeek = weekDates.filter(date =>
     item.completedDates.includes(date)
@@ -411,7 +439,14 @@ const completionPercentage =
     const weeklyProgress = getWeeklyProgress(item)
 
     return (
-      <li key={index}>
+     <li
+  key={index}
+  className={`habit-item ${
+    item.completedDates.includes(selectedDate)
+      ? 'completed-habit'
+      : ''
+  }`}
+>
         <input
           type="checkbox"
           checked={item.completedDates.includes(selectedDate)}
@@ -419,7 +454,21 @@ const completionPercentage =
         />
 
         <strong>{item.name}</strong>
+       <button
+       type="button"
+         className="habit-edit-btn"
+         onClick={() => editHabit(index)}
+            >
+              Edit
+              </button>
 
+              <button
+              type="button"
+              className="habit-delete-btn"
+              onClick={() => deleteHabit(index)}
+              >
+         Delete
+    </button>
        </li>
     )
   })}
