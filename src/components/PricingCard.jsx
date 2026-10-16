@@ -1,15 +1,61 @@
-function PricingCard(props) {
+
+import { Link } from 'react-router-dom';
+
+function PricingCard({
+  plan,
+  price,
+  period,
+  description,
+  features,
+  featured,
+  buttonText
+}) {
   return (
-    <div className="pricing-card">
-      <h3>{props.plan}</h3>
+    <article className={`pricing-card ${featured ? 'featured-plan' : ''}`}>
+      {featured && (
+        <div className="popular-badge">
+          MOST POPULAR
+        </div>
+      )}
 
-      <h2>{props.price}</h2>
+      <div className="pricing-card-top">
+        <span className="plan-label">{plan} PLAN</span>
 
-      <p>{props.description}</p>
+        <h2>{plan}</h2>
 
-      <button>Select Plan</button>
-    </div>
-  )
+        <p className="plan-description">{description}</p>
+      </div>
+
+      <div className="plan-price">
+        <span className="price-amount">{price}</span>
+        {period && <span className="price-period">{period}</span>}
+      </div>
+
+      <div className="pricing-divider"></div>
+
+      <p className="features-included">What's included</p>
+
+      <ul className="plan-features">
+        {features.map((feature) => (
+          <li key={feature}>
+            <span className="feature-check">✓</span>
+            {feature}
+          </li>
+        ))}
+      </ul>
+
+      <Link
+        to="/dashboard"
+        className={`pricing-button ${featured ? 'pricing-button-primary' : ''}`}
+      >
+        {buttonText} <span>→</span>
+      </Link>
+
+      {plan === 'Free' && (
+        <p className="pricing-footnote">No payment required</p>
+      )}
+    </article>
+  );
 }
 
-export default PricingCard
+export default PricingCard;
