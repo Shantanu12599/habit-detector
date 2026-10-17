@@ -1,30 +1,46 @@
-import FeatureCard from '../components/FeatureCard'
+
+import FeatureCard from '../components/FeatureCard';
 
 function Features() {
- return (
-  <div>
-    <h1>Features</h1>
+  return (
+    <section className="features-section">
+      <div className="features-heading">
+        <span className="features-label">
+          YOUR DAILY ADVANTAGE
+        </span>
 
-    <div className="features-container">
+        <h2>
+          Everything You Need to Build Better Habits
+        </h2>
 
-      <FeatureCard
-        title="Track Daily Habits"
-        description="Record your habits every day."
-      />
+        <p>
+          Small daily actions. Powerful long-term results.
+          Track your progress, build consistency, and
+          celebrate every win.
+        </p>
+      </div>
 
-      <FeatureCard
-        title="Build Streaks"
-        description="Stay consistent and grow your streak."
-      />
+      <div className="features-container">
+        <FeatureCard
+          icon="🎯"
+          title="Track Daily Habits"
+          description="Record your habits every day and turn small actions into lasting routines."
+        />
 
-      <FeatureCard
-        title="Monitor Progress"
-        description="See how much you improve over time."
-      />
+        <FeatureCard
+          icon="🔥"
+          title="Build Streaks"
+          description="Stay consistent, maintain your streaks, and celebrate every milestone."
+        />
 
-    </div>
-  </div>
-)
+        <FeatureCard
+          icon="📊"
+          title="Monitor Progress"
+          description="Visualize your progress and discover how your daily efforts add up over time."
+        />
+      </div>
+    </section>
+  );
 }
 
-export default Features
+export default Features;

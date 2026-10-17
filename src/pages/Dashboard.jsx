@@ -1,6 +1,12 @@
 
 import { useState, useEffect } from 'react'
 import DonutChart from '../components/DonutChart'
+import MonthlyTrendChart from '../components/MonthlyTrendChart'
+import DashboardSidebar from '../components/DashboardSidebar'
+import WeeklyActivityChart from '../components/WeeklyActivityChart'
+import HabitPerformance from '../components/HabitPerformance'
+import WeeklyGoal from '../components/WeeklyGoal'
+
 function Dashboard() {
 
     const [habit, setHabit] = useState('')
@@ -279,11 +285,59 @@ const completionPercentage =
     : Math.round((completedHabits / totalHabits) * 100)
 
 
+const selectedDateCompleted = habits.filter((item) =>
+  item.completedDates.includes(selectedDate)
+).length
+
+const selectedDateRemaining = habits.length - selectedDateCompleted
+
+const dailyInsight =
+  habits.length === 0
+    ? 'Add your first habit to start building a stronger routine.'
+    : selectedDateRemaining === 0
+      ? 'Amazing work! You have completed every habit for this day.'
+      : selectedDateCompleted === 0
+        ? 'A fresh start awaits. Complete your first habit to build momentum.'
+        : `Great progress! You have ${selectedDateRemaining} habit${selectedDateRemaining === 1 ? '' : 's'} left for this day.`
 
 
-  return (
-  <div>
-    <h1>Dashboard</h1>
+
+return (
+  <div className="dashboard-page">
+      <DashboardSidebar />
+    <div className="dashboard-main-content">
+    <div className="dashboard-container">
+      <header className="dashboard-header">
+        <div>
+          <p className="dashboard-eyebrow">YOUR PERSONAL WORKSPACE</p>
+          <h1>Dashboard</h1>
+          <p className="dashboard-subtitle">
+            Build better habits, one day at a time.
+          </p>
+        </div>
+
+        <div className="dashboard-date-badge">
+          {formattedDate}
+        </div>
+      </header>
+
+      
+<div className="dashboard-welcome-banner">
+  <div className="welcome-banner-content">
+    <span className="welcome-eyebrow">YOUR PERSONAL WORKSPACE</span>
+    <h2>Small steps. Big changes.</h2>
+    <p>
+      Every habit you complete is a promise you keep to yourself.
+      Keep building your consistency, one day at a time.
+    </p>
+  </div>
+
+  <div className="welcome-banner-decoration">
+    <div className="welcome-banner-circle">✦</div>
+    <span>Progress over perfection</span>
+  </div>
+</div>
+
     
 <div className="month-navigation">
   <button onClick={previousMonth}>
@@ -343,7 +397,7 @@ const completionPercentage =
 </div>
 
 
-    <p className="current-date">{formattedDate}</p>
+   
 
    <div className="stats-container">
 
@@ -384,18 +438,48 @@ const completionPercentage =
     ></div>
   </div>
 </div>
+
+
+<section className="daily-insights-card">
+  <div className="daily-insights-icon">✦</div>
+
+  <div className="daily-insights-content">
+    <span className="daily-insights-label">DAILY INSIGHT</span>
+    <h3>Your consistency matters</h3>
+    <p>{dailyInsight}</p>
+  </div>
+
+  <div className="daily-insights-count">
+    <strong>{selectedDateCompleted}/{habits.length}</strong>
+    <span>habits completed</span>
+  </div>
+</section>
+
+<WeeklyGoal habits={habits} />
+    
+<div className="add-habit-section">
+  <div className="add-habit-heading">
+    <h2>Build a better routine</h2>
+    <p>Small actions every day lead to big results.</p>
+  </div>
+
+  <div className="add-habit-form">
     <input
       type="text"
-      placeholder="Enter a habit"
+      placeholder="e.g. Read for 20 minutes"
       value={habit}
       onChange={(e) => setHabit(e.target.value)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') addHabit()
+      }}
     />
 
     <button onClick={addHabit}>
-       Add Habit
+      + Add Habit
     </button>
+  </div>
+</div>
 
-    <p>Current Habit: {habit}</p>
     
 
 <div className="weekly-calendar">
@@ -432,11 +516,11 @@ const completionPercentage =
 
 
    
-<h2>My Habits</h2>
+<h2 id="my-habits">My Habits</h2>
 
 <ul>
   {habits.map((item, index) => {
-    const weeklyProgress = getWeeklyProgress(item)
+    
 
     return (
      <li
@@ -474,7 +558,14 @@ const completionPercentage =
   })}
 </ul>
 
-<h2>Weekly Habit Analytics</h2>
+
+
+<WeeklyActivityChart
+  habits={habits}
+  selectedDate={selectedDate}
+/>
+
+<h2 id="weekly-analytics">Weekly Habit Analytics</h2>
 
 
 <div className="weekly-analytics">
@@ -511,9 +602,14 @@ const completionPercentage =
   })}
 </div>
 
+<div id="monthly-progress">
+  <MonthlyTrendChart habits={habits} />
+</div>
+<HabitPerformance habits={habits} />
 
+     </div>
+  </div>
   </div>
 )
 }
-
 export default Dashboard
