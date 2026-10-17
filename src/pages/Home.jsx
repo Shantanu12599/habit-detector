@@ -23,7 +23,7 @@ function Home() {
           </p>
 
           <div className="hero-actions">
-            <Link to="/dashboard" className="hero-primary-btn">
+            <Link to="/login" className="hero-primary-btn">
               Get Started <span>→</span>
             </Link>
 
