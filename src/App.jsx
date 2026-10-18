@@ -8,6 +8,8 @@ import Dashboard from './pages/Dashboard'
 import Register from './pages/Register'
 import { AuthProvider } from './context/AuthContext'
 import ProtectedRoute from './components/ProtectedRoute'
+import { useAuth } from './context/AuthContext'
+import Navbar from './components/Navbar'
 
 function App() {
 
@@ -15,17 +17,8 @@ function App() {
 return (
   <BrowserRouter>
    <AuthProvider>
-<nav className="navbar">
-  <h2 className="logo">Habit Detector</h2>
 
-    <div className="nav-links">
-    <Link to="/">Home</Link>
-    <Link to="/features">Features</Link>
-    <Link to="/pricing">Pricing</Link>
-    <Link to="/dashboard">Dashboard</Link>
-    <Link to="/login">Login</Link>
-  </div>
-</nav>
+<Navbar />
 
 <Routes>
   <Route path="/" element={<Home />} />
