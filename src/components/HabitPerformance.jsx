@@ -1,15 +1,13 @@
 
+import { useState } from 'react'
+
 function HabitPerformance({ habits }) {
+  const [period, setPeriod] = useState(30)
+
   const today = new Date()
-  const todayKey = [
-    today.getFullYear(),
-    String(today.getMonth() + 1).padStart(2, '0'),
-    String(today.getDate()).padStart(2, '0')
-  ].join('-')
+  today.setHours(0, 0, 0, 0)
 
-  const daysTracked = 30
-
-  const last30Days = Array.from({ length: daysTracked }, (_, index) => {
+  const dates = Array.from({ length: period }, (_, index) => {
     const date = new Date(today)
     date.setDate(today.getDate() - index)
 
@@ -21,14 +19,14 @@ function HabitPerformance({ habits }) {
   })
 
   const performance = habits.map((habit) => {
-    const completed = last30Days.filter((date) =>
+    const completed = dates.filter((date) =>
       habit.completedDates?.includes(date)
     ).length
 
     return {
       name: habit.name,
       completed,
-      rate: Math.round((completed / daysTracked) * 100)
+      rate: Math.round((completed / period) * 100)
     }
   }).sort((a, b) => b.rate - a.rate)
 
@@ -37,7 +35,7 @@ function HabitPerformance({ habits }) {
     0
   )
 
-  const possibleCompletions = habits.length * daysTracked
+  const possibleCompletions = habits.length * period
 
   const overallRate = possibleCompletions
     ? Math.round((totalCompletions / possibleCompletions) * 100)
@@ -49,12 +47,23 @@ function HabitPerformance({ habits }) {
     <section className="habit-performance" id="habit-performance">
       <div className="performance-heading">
         <div>
-          <span className="performance-eyebrow">YOUR LAST 30 DAYS</span>
+          <span className="performance-eyebrow">YOUR PERFORMANCE</span>
           <h2>Habit Performance</h2>
-          <p>Understand your consistency and see where you're improving.</p>
+          <p>Track consistency and discover your strongest habits.</p>
         </div>
 
-        <span className="performance-period">30-day overview</span>
+        <div className="performance-period-filter">
+          {[7, 30, 90].map((days) => (
+            <button
+              key={days}
+              type="button"
+              className={period === days ? 'selected' : ''}
+              onClick={() => setPeriod(days)}
+            >
+              {days} days
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="performance-summary">
@@ -86,7 +95,7 @@ function HabitPerformance({ habits }) {
       <div className="performance-ranking">
         <div className="performance-ranking-heading">
           <h3>Habit consistency</h3>
-          <span>Completion rate · 30 days</span>
+          <span>Completion rate · {period} days</span>
         </div>
 
         {performance.length === 0 ? (
@@ -111,7 +120,9 @@ function HabitPerformance({ habits }) {
                   />
                 </div>
 
-                <small>{habit.completed} of 30 days completed</small>
+                <small>
+                  {habit.completed} of {period} days completed
+                </small>
               </div>
             </div>
           ))
