@@ -6,19 +6,76 @@ import DashboardSidebar from '../components/DashboardSidebar'
 import WeeklyActivityChart from '../components/WeeklyActivityChart'
 import HabitPerformance from '../components/HabitPerformance'
 import WeeklyGoal from '../components/WeeklyGoal'
+import { useAuth } from '../context/AuthContext'
+import {
+  getHabits,
+  createHabit,
+  updateHabit,
+  deleteHabit as removeHabit,
+} from '../lib/habits'
 
 function Dashboard() {
 
-    const [habit, setHabit] = useState('')
-    const [habits, setHabits] = useState(() => {
-  const savedHabits = localStorage.getItem('habits')
+   
+const [habit, setHabit] = useState('')
+const [habits, setHabits] = useState([])
+const [habitsLoading, setHabitsLoading] = useState(true)
 
-  return savedHabits ? JSON.parse(savedHabits) : []
-})
+const { user, loading: authLoading } = useAuth()
 
 useEffect(() => {
-  localStorage.setItem('habits', JSON.stringify(habits))
-}, [habits])
+  if (authLoading) return
+
+  if (!user) {
+    setHabits([])
+    setHabitsLoading(false)
+    return
+  }
+
+  let cancelled = false
+
+  async function loadHabits() {
+    setHabitsLoading(true)
+
+    try {
+      let savedHabits = await getHabits()
+
+      // Import existing browser habits if this account
+      // has no habits in Supabase yet.
+      if (savedHabits.length === 0) {
+        const localHabits = JSON.parse(
+          localStorage.getItem('habits') || '[]'
+        )
+
+        if (localHabits.length > 0) {
+          for (const item of localHabits) {
+           await createHabit(item.name, item.completedDates || [])
+          }
+
+          savedHabits = await getHabits()
+          localStorage.removeItem('habits')
+        }
+      }
+
+      if (!cancelled) {
+        setHabits(savedHabits)
+      }
+    } catch (error) {
+      console.error('Unable to load habits:', error.message)
+    } finally {
+      if (!cancelled) {
+        setHabitsLoading(false)
+      }
+    }
+  }
+
+  loadHabits()
+
+  return () => {
+    cancelled = true
+  }
+}, [user, authLoading])
+
   
     const now = new Date()
 
@@ -98,67 +155,132 @@ for (let i = 0; i < 7; i++) {
 }
 
 
-   function addHabit() {
-  if (habit.trim() === '') {
+  
+async function addHabit() {
+  const habitName = habit.trim()
+
+  if (!habitName) {
     return
   }
 
-setHabits([
-  ...habits,
-  {
-    name: habit,
-    completedDates: []
+  try {
+    const newHabit = await createHabit(habitName)
+
+    setHabits((currentHabits) => [
+      ...currentHabits,
+      newHabit,
+    ])
+
+    setHabit('')
+  } catch (error) {
+    console.error('Unable to add habit:', error.message)
+    alert('Could not save your habit. Please try again.')
   }
-])
-  setHabit('')
 }
 
 
-function toggleHabit(index) {
-  const updatedHabits = [...habits]
-  const completedDates = [
-    ...updatedHabits[index].completedDates
-  ]
 
-  if (completedDates.includes(selectedDate)) {
-    updatedHabits[index].completedDates =
-      completedDates.filter(date => date !== selectedDate)
-  } else {
-    updatedHabits[index].completedDates = [
-      ...completedDates,
-      selectedDate
-    ]
+
+async function toggleHabit(index) {
+  const selectedHabit = habits[index]
+
+  if (!selectedHabit?.id) {
+    alert('This habit has no database ID. Please reload your habits.')
+    return
   }
 
-  setHabits(updatedHabits)
+  const completedDates = selectedHabit.completedDates || []
+
+  const updatedDates = completedDates.includes(selectedDate)
+    ? completedDates.filter((date) => date !== selectedDate)
+    : [...completedDates, selectedDate]
+
+  try {
+    await updateHabit(selectedHabit.id, {
+      completedDates: updatedDates,
+    })
+
+    setHabits((currentHabits) =>
+      currentHabits.map((item) =>
+        item.id === selectedHabit.id
+          ? { ...item, completedDates: updatedDates }
+          : item
+      )
+    )
+  } catch (error) {
+    console.error('Unable to update habit:', error.message)
+    alert('Could not save your habit completion. Please try again.')
+  }
 }
 
 
-function deleteHabit(index) {
-  const updatedHabits = habits.filter(
-    (_, i) => i !== index
+
+async function deleteHabit(index) {
+  const selectedHabit = habits[index]
+
+  if (!selectedHabit?.id) {
+    alert('This habit has no database ID. Please reload your habits.')
+    return
+  }
+
+  const confirmed = window.confirm(
+    `Are you sure you want to delete "${selectedHabit.name}"?`
   )
 
-  setHabits(updatedHabits)
+  if (!confirmed) {
+    return
+  }
+
+  try {
+    await removeHabit(selectedHabit.id)
+
+    setHabits((currentHabits) =>
+      currentHabits.filter(
+        (item) => item.id !== selectedHabit.id
+      )
+    )
+  } catch (error) {
+    console.error('Unable to delete habit:', error.message)
+    alert('Could not delete your habit. Please try again.')
+  }
 }
 
 
-function editHabit(index) {
+
+async function editHabit(index) {
+  const selectedHabit = habits[index]
+
+  if (!selectedHabit?.id) {
+    alert('This habit has no database ID. Please reload your habits.')
+    return
+  }
+
   const newName = prompt('Enter the new habit name:')
 
   if (newName === null || newName.trim() === '') {
     return
   }
 
-  const updatedHabits = [...habits]
+  const trimmedName = newName.trim()
 
-  updatedHabits[index] = {
-    ...updatedHabits[index],
-    name: newName.trim()
+  try {
+    await updateHabit(selectedHabit.id, {
+      name: trimmedName,
+    })
+
+    setHabits((currentHabits) =>
+      currentHabits.map((item) =>
+        item.id === selectedHabit.id
+          ? { ...item, name: trimmedName }
+          : item
+      )
+    )
+  } catch (error) {
+    console.error('Unable to edit habit:', error.message)
+    alert('Could not update your habit. Please try again.')
   }
-
-  setHabits(updatedHabits)
 }
+
 
 
 
