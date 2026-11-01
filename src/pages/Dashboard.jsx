@@ -7,6 +7,7 @@ import WeeklyActivityChart from '../components/WeeklyActivityChart'
 import HabitPerformance from '../components/HabitPerformance'
 import WeeklyGoal from '../components/WeeklyGoal'
 import { useAuth } from '../context/AuthContext'
+import FocusTimer from '../components/FocusTimer'
 import {
   getHabits,
   createHabit,
@@ -460,6 +461,11 @@ return (
   </div>
 </div>
 
+<FocusTimer
+  key={user?.id || 'guest'}
+  habits={habits}
+  userId={user?.id}
+/>
     
 <div className="month-navigation">
   <button onClick={previousMonth}>
@@ -638,47 +644,58 @@ return (
 
 
    
+
 <h2 id="my-habits">My Habits</h2>
 
 <ul>
   {habits.map((item, index) => {
-    
+    const isCompleted = item.completedDates.includes(selectedDate)
 
     return (
-     <li
-  key={index}
-  className={`habit-item ${
-    item.completedDates.includes(selectedDate)
-      ? 'completed-habit'
-      : ''
-  }`}
->
+      <li
+        key={index}
+        className={`habit-item ${
+          isCompleted ? 'completed-habit' : ''
+        }`}
+        onClick={() => toggleHabit(index)}
+        style={{ cursor: 'pointer' }}
+      >
         <input
           type="checkbox"
-          checked={item.completedDates.includes(selectedDate)}
+          checked={isCompleted}
           onChange={() => toggleHabit(index)}
+          onClick={(event) => event.stopPropagation()}
+          aria-label={`Mark ${item.name} as complete`}
         />
 
         <strong>{item.name}</strong>
-       <button
-       type="button"
-         className="habit-edit-btn"
-         onClick={() => editHabit(index)}
-            >
-              Edit
-              </button>
 
-              <button
-              type="button"
-              className="habit-delete-btn"
-              onClick={() => deleteHabit(index)}
-              >
-         Delete
-    </button>
-       </li>
+        <button
+          type="button"
+          className="habit-edit-btn"
+          onClick={(event) => {
+            event.stopPropagation()
+            editHabit(index)
+          }}
+        >
+          Edit
+        </button>
+
+        <button
+          type="button"
+          className="habit-delete-btn"
+          onClick={(event) => {
+            event.stopPropagation()
+            deleteHabit(index)
+          }}
+        >
+          Delete
+        </button>
+      </li>
     )
   })}
 </ul>
+
 
 
 

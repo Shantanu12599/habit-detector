@@ -1,4 +1,3 @@
-
 import { Link } from 'react-router-dom';
 
 function Home() {
@@ -6,72 +5,102 @@ function Home() {
     <main className="landing-page">
       <section className="hero-section">
         <div className="hero-content">
-          <span className="hero-badge">
-            ✨ YOUR JOURNEY STARTS HERE
-          </span>
+          <div className="hero-badge">
+            <span className="status-dot"></span>
+            YOUR NEXT CHAPTER STARTS HERE
+          </div>
 
-          <h1>
-            Small Habits.
+          <h1 className="hero-title">
+            Build habits.
             <br />
-            <span>Big Changes.</span>
+            <span>Become unstoppable.</span>
           </h1>
 
           <p className="hero-description">
-            Build consistency, track your daily routines,
-            and turn the person you want to be into the
-            person you become.
+            Your dream life isn't built overnight. Track your
+            routines, protect your streaks, and turn tiny daily
+            actions into extraordinary results.
           </p>
 
           <div className="hero-actions">
             <Link to="/login" className="hero-primary-btn">
-              Get Started <span>→</span>
+              Start your journey <span>↗</span>
             </Link>
 
             <Link to="/features" className="hero-secondary-btn">
-              Explore Features
+              Explore features <span>→</span>
             </Link>
           </div>
 
           <div className="hero-trust">
             <span className="trust-icon">✓</span>
-            Simple daily tracking
+            Made for consistency
             <span className="trust-dot">·</span>
-            Visual progress
-            <span className="trust-dot">·</span>
-            Better routines
+            <span className="trust-icon">✓</span>
+            Progress you can see
+          </div>
+
+          <div className="hero-mini-stats">
+            <div>
+              <strong>01<span>.</span></strong>
+              <p>Start small</p>
+            </div>
+            <div>
+              <strong>02<span>.</span></strong>
+              <p>Stay consistent</p>
+            </div>
+            <div>
+              <strong>03<span>.</span></strong>
+              <p>Level up</p>
+            </div>
           </div>
         </div>
 
         <div className="hero-visual">
           <div className="hero-glow"></div>
 
+          <div className="floating-note floating-note-top">
+            <span>✦</span>
+            Small wins matter
+          </div>
+
           <div className="preview-card">
             <div className="preview-header">
               <div>
                 <span className="preview-eyebrow">
-                  YOUR OVERVIEW
+                  YOUR PERSONAL SPACE
                 </span>
-                <h3>Daily Progress</h3>
+                <h3>Daily overview <span>✳</span></h3>
               </div>
 
-              <span className="preview-date">THIS WEEK</span>
+              <span className="preview-date">THIS WEEK ↗</span>
+            </div>
+
+            <div className="preview-welcome">
+              <div>
+                <span>KEEP SHOWING UP</span>
+                <h2>You're making progress.</h2>
+                <p>Every checkmark counts.</p>
+              </div>
+              <div className="welcome-emoji">🚀</div>
             </div>
 
             <div className="preview-stats">
-              <div>
+              <div className="preview-completion">
                 <span className="preview-stat-label">
-                  Completed
+                  Today's completion
                 </span>
-                <strong>4 <small>/ 5</small></strong>
+                <strong>80<span>%</span></strong>
                 <span className="preview-positive">
-                  Great progress!
+                  ↗ You're on a roll!
                 </span>
               </div>
 
               <div className="preview-donut">
                 <div className="preview-donut-inner">
-                  <strong>80%</strong>
-                  <span>complete</span>
+                  <span>✦</span>
+                  <strong>4/5</strong>
+                  <small>habits done</small>
                 </div>
               </div>
             </div>
@@ -79,15 +108,15 @@ function Home() {
             <div className="preview-divider"></div>
 
             <div className="preview-habits-heading">
-              <h4>Today's habits</h4>
-              <span>4 of 5 done</span>
+              <h4>Your daily quests <span>⚡</span></h4>
+              <span>4 OF 5</span>
             </div>
 
             <div className="preview-habit">
               <span className="preview-habit-icon purple">📚</span>
               <div className="preview-habit-info">
                 <strong>Read 20 minutes</strong>
-                <span>Build your knowledge</span>
+                <span>Feed your curiosity</span>
               </div>
               <span className="preview-check">✓</span>
             </div>
@@ -96,7 +125,7 @@ function Home() {
               <span className="preview-habit-icon blue">💧</span>
               <div className="preview-habit-info">
                 <strong>Drink more water</strong>
-                <span>Take care of yourself</span>
+                <span>Energy starts within</span>
               </div>
               <span className="preview-check">✓</span>
             </div>
@@ -104,8 +133,8 @@ function Home() {
             <div className="preview-habit">
               <span className="preview-habit-icon orange">🏃</span>
               <div className="preview-habit-info">
-                <strong>Morning exercise</strong>
-                <span>Move a little every day</span>
+                <strong>Morning movement</strong>
+                <span>Get your body going</span>
               </div>
               <span className="preview-pending">○</span>
             </div>
@@ -114,20 +143,15 @@ function Home() {
               <span className="streak-fire">🔥</span>
               <div>
                 <strong>7-day streak!</strong>
-                <span>Consistency is your superpower.</span>
+                <span>You're building something real.</span>
               </div>
               <span className="streak-arrow">↗</span>
             </div>
           </div>
 
-          <div className="floating-note floating-note-top">
-            <span>✦</span>
-            One day at a time
-          </div>
-
           <div className="floating-note floating-note-bottom">
-            <span>📈</span>
-            Progress, not perfection
+            <span>🟢</span>
+            One percent better
           </div>
         </div>
       </section>
@@ -136,34 +160,47 @@ function Home() {
         <div className="benefit-item">
           <span className="benefit-icon">🎯</span>
           <div>
-            <h3>Stay focused</h3>
-            <p>Know what matters each day.</p>
+            <h3>Find your focus</h3>
+            <p>Make every day intentional.</p>
           </div>
+          <span className="benefit-arrow">↗</span>
         </div>
 
         <div className="benefit-item">
           <span className="benefit-icon">🔥</span>
           <div>
-            <h3>Build consistency</h3>
-            <p>Turn small actions into routines.</p>
+            <h3>Protect your streak</h3>
+            <p>Consistency beats motivation.</p>
           </div>
+          <span className="benefit-arrow">↗</span>
         </div>
 
         <div className="benefit-item">
           <span className="benefit-icon">📊</span>
           <div>
-            <h3>See your growth</h3>
-            <p>Celebrate every step forward.</p>
+            <h3>Watch yourself grow</h3>
+            <p>Your progress, made visible.</p>
           </div>
+          <span className="benefit-arrow">↗</span>
         </div>
       </section>
 
       <section className="landing-bottom-cta">
-        <span>YOUR NEXT CHAPTER STARTS TODAY</span>
-        <h2>Become a little better, every day.</h2>
-        <p>Your goals are built from the things you do consistently.</p>
-        <Link to="/dashboard" className="hero-primary-btn">
-          Start Building Habits →
+        <span className="cta-eyebrow">
+          <span className="status-dot"></span>
+          THE BEST TIME TO START IS NOW
+        </span>
+        <h2>
+          Your future self
+          <br />
+          <span>will thank you.</span>
+        </h2>
+        <p>
+          Forget perfection. Show up today, and let the little
+          things add up to something incredible.
+        </p>
+        <Link to="/login" className="hero-primary-btn">
+          Build your first habit <span>↗</span>
         </Link>
       </section>
     </main>
@@ -171,4 +208,3 @@ function Home() {
 }
 
 export default Home;
-

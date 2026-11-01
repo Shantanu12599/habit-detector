@@ -11,9 +11,24 @@ function Register() {
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [message, setMessage] = useState('')
+  const [emailError, setEmailError] = useState('')
+
+  const isValidEmail = (email) => {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+}
+
+
 
   const handleSubmit = async (e) => {
   e.preventDefault()
+
+   setEmailError('')
+  setMessage('')
+
+  if (!isValidEmail(email)) {
+    setEmailError('Email is not valid. Please enter a valid email address.')
+    return
+  }
 
   if (password.length < 8) {
     setMessage('Password must be at least 8 characters long.')
@@ -111,9 +126,10 @@ function Register() {
                 placeholder="Enter your full name"
                 value={name}
                 onChange={(event) => {
-                  setName(event.target.value)
-                  setMessage('')
-                }}
+                   setEmail(event.target.value)
+                   setEmailError('')
+                   setMessage('')
+                 }}
                 autoComplete="name"
                 required
                 maxLength={80}
@@ -134,6 +150,11 @@ function Register() {
                 autoComplete="email"
                 required
               />
+              {emailError && (
+                  <p className="field-error" role="alert">
+                  {emailError}
+              </p>
+               )}
             </div>
 
             <div className="login-field">
