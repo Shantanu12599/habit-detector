@@ -1,38 +1,42 @@
+
 import { useEffect, useState } from 'react'
+import {
+  getFocusSessions,
+  createFocusSession,
+} from '../lib/focusSessions'
 
 function FocusTimer({ habits, userId }) {
   const storageKey = `focusTimer_${userId || 'guest'}`
 
   const [selectedHabitId, setSelectedHabitId] = useState('')
 
-  const [sessions, setSessions] = useState(() => {
+  const [legacyData] = useState(() => {
     try {
       const saved = localStorage.getItem(storageKey)
-      return saved ? JSON.parse(saved).sessions || [] : []
+      return saved ? JSON.parse(saved) : {}
     } catch {
-      return []
+      return {}
     }
   })
 
-  const [activeSession, setActiveSession] = useState(() => {
-    try {
-      const saved = localStorage.getItem(storageKey)
-      return saved ? JSON.parse(saved).activeSession || null : null
-    } catch {
-      return null
-    }
-  })
+  const [sessions, setSessions] = useState([])
+  const [activeSession, setActiveSession] = useState(
+    legacyData.activeSession || null
+  )
 
   const [elapsedSeconds, setElapsedSeconds] = useState(0)
+  const [sessionsLoading, setSessionsLoading] = useState(true)
+  const [sessionsError, setSessionsError] = useState('')
+  const [savingSession, setSavingSession] = useState(false)
 
-  // Choose the first available habit by default.
+  // Select the first habit by default.
   useEffect(() => {
     if (habits.length > 0 && !selectedHabitId && !activeSession) {
       setSelectedHabitId(String(habits[0].id))
     }
   }, [habits, selectedHabitId, activeSession])
 
-  // Keep the displayed timer accurate, including after a page refresh.
+  // Keep timer accurate, including after refresh.
   useEffect(() => {
     if (!activeSession) {
       setElapsedSeconds(0)
@@ -54,27 +58,119 @@ function FocusTimer({ habits, userId }) {
     return () => clearInterval(interval)
   }, [activeSession])
 
-  // Save sessions and the active timer in this browser.
+  // Load sessions from Supabase and migrate old local sessions.
+  useEffect(() => {
+    if (!userId) {
+      setSessionsLoading(false)
+      return
+    }
+
+    let cancelled = false
+
+    async function loadSessions() {
+      try {
+        setSessionsLoading(true)
+        setSessionsError('')
+
+        const migrationKey = `${storageKey}_migrated_sessions`
+
+        let migratedIds = []
+
+        try {
+          migratedIds = JSON.parse(
+            localStorage.getItem(migrationKey) || '[]'
+          )
+        } catch {
+          migratedIds = []
+        }
+
+        const oldSessions = Array.isArray(legacyData.sessions)
+          ? legacyData.sessions
+          : []
+
+        // Migrate old sessions without repeatedly importing them.
+        for (let index = 0; index < oldSessions.length; index++) {
+          const session = oldSessions[index]
+          const legacyId = String(session.id || `legacy-${index}`)
+
+          if (migratedIds.includes(legacyId)) continue
+
+          await createFocusSession(session, userId)
+
+          migratedIds.push(legacyId)
+
+          localStorage.setItem(
+            migrationKey,
+            JSON.stringify(migratedIds)
+          )
+        }
+
+        const savedSessions = await getFocusSessions(userId)
+
+        if (!cancelled) {
+          setSessions(savedSessions)
+        }
+      } catch (error) {
+        console.error('Could not load focus sessions:', error)
+
+        if (!cancelled) {
+          setSessionsError(
+            'Could not load your saved sessions. Please refresh and try again.'
+          )
+        }
+      } finally {
+        if (!cancelled) {
+          setSessionsLoading(false)
+        }
+      }
+    }
+
+    loadSessions()
+
+    return () => {
+      cancelled = true
+    }
+  }, [userId, storageKey, legacyData])
+
+  // Preserve the active timer across refreshes.
   useEffect(() => {
     localStorage.setItem(
       storageKey,
-      JSON.stringify({ sessions, activeSession })
+      JSON.stringify({ activeSession })
     )
-  }, [storageKey, sessions, activeSession])
+  }, [storageKey, activeSession])
 
   function formatDuration(totalSeconds) {
-    const hours = Math.floor(totalSeconds / 3600)
-    const minutes = Math.floor((totalSeconds % 3600) / 60)
-    const seconds = totalSeconds % 60
+    const seconds = Math.max(0, Math.floor(totalSeconds))
+    const hours = Math.floor(seconds / 3600)
+    const minutes = Math.floor((seconds % 3600) / 60)
+    const remainingSeconds = seconds % 60
 
-    return [hours, minutes, seconds]
+    return [hours, minutes, remainingSeconds]
       .map((value) => String(value).padStart(2, '0'))
       .join(':')
+  }
+
+  function formatTotalTime(totalSeconds) {
+    const totalMinutes = Math.floor(totalSeconds / 60)
+    const hours = Math.floor(totalMinutes / 60)
+    const minutes = totalMinutes % 60
+
+    if (hours > 0) {
+      return `${hours}h ${minutes}m`
+    }
+
+    return `${minutes}m`
   }
 
   function startTimer() {
     if (!selectedHabitId) {
       alert('Please create or select a habit first.')
+      return
+    }
+
+    if (!userId) {
+      alert('Please log in to track your focus sessions.')
       return
     }
 
@@ -91,19 +187,25 @@ function FocusTimer({ habits, userId }) {
     })
   }
 
-  function stopTimer() {
-    if (!activeSession) return
+  async function stopTimer() {
+    if (!activeSession || savingSession) return
+
+    if (!userId) {
+      alert('Please log in to save your focus session.')
+      return
+    }
 
     const endTime = new Date()
     const startTime = new Date(activeSession.startTime)
 
     const durationSeconds = Math.max(
       0,
-      Math.floor((endTime.getTime() - startTime.getTime()) / 1000)
+      Math.floor(
+        (endTime.getTime() - startTime.getTime()) / 1000
+      )
     )
 
     const completedSession = {
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       habitId: activeSession.habitId,
       habitName: activeSession.habitName,
       startTime: activeSession.startTime,
@@ -111,11 +213,32 @@ function FocusTimer({ habits, userId }) {
       durationSeconds,
     }
 
-    setSessions((previous) => [completedSession, ...previous])
-    setActiveSession(null)
+    try {
+      setSavingSession(true)
+
+      const savedSession = await createFocusSession(
+        completedSession,
+        userId
+      )
+
+      setSessions((previous) => [
+        savedSession,
+        ...previous,
+      ])
+
+      setActiveSession(null)
+    } catch (error) {
+      console.error('Could not save focus session:', error)
+
+      alert(
+        'Could not save your session. Your timer is still running. Please try again.'
+      )
+    } finally {
+      setSavingSession(false)
+    }
   }
 
-  // Use the browser's local calendar date for daily totals.
+  // Check whether a session started today.
   function isToday(timestamp) {
     const date = new Date(timestamp)
     const today = new Date()
@@ -138,45 +261,35 @@ function FocusTimer({ habits, userId }) {
       ? elapsedSeconds
       : 0)
 
-      const habitTimeTotals = habits.map((habit) => {
-  const completedSeconds = sessions
-    .filter(
-      (session) => String(session.habitId) === String(habit.id)
-    )
-    .reduce(
-      (total, session) => total + session.durationSeconds,
-      0
-    )
+  // Calculate accumulated time separately for every habit.
+  const habitTimeTotals = habits.map((habit) => {
+    const completedSeconds = sessions
+      .filter(
+        (session) =>
+          String(session.habitId) === String(habit.id)
+      )
+      .reduce(
+        (total, session) => total + session.durationSeconds,
+        0
+      )
 
-  const runningSeconds =
-    activeSession &&
-    String(activeSession.habitId) === String(habit.id)
-      ? elapsedSeconds
-      : 0
+    const runningSeconds =
+      activeSession &&
+      String(activeSession.habitId) === String(habit.id)
+        ? elapsedSeconds
+        : 0
 
-  return {
-    id: habit.id,
-    name: habit.name,
-    totalSeconds: completedSeconds + runningSeconds,
-  }
-})
+    return {
+      id: habit.id,
+      name: habit.name,
+      totalSeconds: completedSeconds + runningSeconds,
+    }
+  })
 
-const maxHabitSeconds = Math.max(
-  ...habitTimeTotals.map((habit) => habit.totalSeconds),
-  1
-)
-
-function formatTotalTime(totalSeconds) {
-  const totalMinutes = Math.floor(totalSeconds / 60)
-  const hours = Math.floor(totalMinutes / 60)
-  const minutes = totalMinutes % 60
-
-  if (hours > 0) {
-    return `${hours}h ${minutes}m`
-  }
-
-  return `${minutes}m`
-}
+  const maxHabitSeconds = Math.max(
+    ...habitTimeTotals.map((habit) => habit.totalSeconds),
+    1
+  )
 
   return (
     <section className="focus-timer-card">
@@ -237,7 +350,7 @@ function formatTotalTime(totalSeconds) {
               type="button"
               className="focus-start-btn"
               onClick={startTimer}
-              disabled={habits.length === 0}
+              disabled={habits.length === 0 || !userId}
             >
               ▶ Start Focusing
             </button>
@@ -246,8 +359,9 @@ function formatTotalTime(totalSeconds) {
               type="button"
               className="focus-stop-btn"
               onClick={stopTimer}
+              disabled={savingSession}
             >
-              ■ Stop & Save Session
+              {savingSession ? 'Saving Session...' : '■ Stop & Save Session'}
             </button>
           )}
         </div>
@@ -271,47 +385,70 @@ function formatTotalTime(totalSeconds) {
         </p>
       )}
 
+      {/* TOTAL TIME PER HABIT */}
       <div className="focus-habit-totals">
-  <div className="focus-habit-totals-heading">
-    <div>
-      <h3>📊 Total Time Per Habit</h3>
-      <p>See how much time you've invested in each activity.</p>
-    </div>
-
-    <span>ALL TIME</span>
-  </div>
-
-  {habits.length === 0 ? (
-    <p className="focus-no-sessions">
-      Add habits to start tracking your time.
-    </p>
-  ) : (
-    <div className="focus-habit-total-list">
-      {habitTimeTotals
-        .sort((a, b) => b.totalSeconds - a.totalSeconds)
-        .map((habit) => (
-          <div className="focus-habit-total-item" key={habit.id}>
-            <div className="focus-habit-total-info">
-              <strong>{habit.name}</strong>
-
-              <span>{formatTotalTime(habit.totalSeconds)}</span>
-            </div>
-
-            <div className="focus-habit-total-track">
-              <div
-                className="focus-habit-total-fill"
-                style={{
-                  width: `${
-                    (habit.totalSeconds / maxHabitSeconds) * 100
-                  }%`,
-                }}
-              />
-            </div>
+        <div className="focus-habit-totals-heading">
+          <div>
+            <h3>📊 Total Time Per Habit</h3>
+            <p>See how much time you've invested in each activity.</p>
           </div>
-        ))}
-    </div>
-  )}
-</div>
+
+          <span>ALL TIME</span>
+        </div>
+
+        {sessionsLoading ? (
+          <p className="focus-no-sessions">
+            Loading your habit totals...
+          </p>
+        ) : sessionsError ? (
+          <p className="focus-no-sessions">
+            Your totals couldn't be loaded. Please refresh the page.
+          </p>
+        ) : habits.length === 0 ? (
+          <p className="focus-no-sessions">
+            Add habits to start tracking your time.
+          </p>
+        ) : (
+          <div className="focus-habit-total-list">
+            {[...habitTimeTotals]
+              .sort((a, b) => b.totalSeconds - a.totalSeconds)
+              .map((habit) => (
+                <div className="focus-habit-total-item" key={habit.id}>
+                  <div className="focus-habit-total-info">
+                    <strong>{habit.name}</strong>
+
+                    <span>
+                      {formatTotalTime(habit.totalSeconds)}
+                    </span>
+                  </div>
+
+                  <div className="focus-habit-total-track">
+                    <div
+                      className="focus-habit-total-fill"
+                      style={{
+                        width: `${
+                          (habit.totalSeconds / maxHabitSeconds) * 100
+                        }%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              ))}
+          </div>
+        )}
+      </div>
+
+      {sessionsLoading && (
+        <p className="focus-empty-message">
+          Loading your saved focus sessions...
+        </p>
+      )}
+
+      {sessionsError && (
+        <p className="focus-empty-message">
+          {sessionsError}
+        </p>
+      )}
 
       <div className="focus-history">
         <div className="focus-history-heading">
@@ -319,7 +456,11 @@ function formatTotalTime(totalSeconds) {
           <span>{sessions.length} saved</span>
         </div>
 
-        {sessions.length === 0 ? (
+        {sessionsLoading ? (
+          <p className="focus-no-sessions">
+            Loading your session history...
+          </p>
+        ) : sessions.length === 0 ? (
           <p className="focus-no-sessions">
             Your completed sessions will appear here. Ready to begin? 💚
           </p>
