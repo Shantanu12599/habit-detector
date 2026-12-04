@@ -1,6 +1,7 @@
 import './App.css'
 import './Dashboard.css'
 import './Pricing.css'
+import './Responsive.css'
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom'
 import Home from './pages/Home'
 import Login from './pages/Login'

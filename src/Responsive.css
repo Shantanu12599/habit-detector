@@ -1,0 +1,74 @@
+/* Habit Detector — responsive overrides. Import after all other CSS. */
+@media (max-width: 900px) {
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body, #root { width: 100%; min-width: 0; margin: 0; }
+  .navbar { position: relative !important; display: flex !important; flex-direction: column; align-items: center; gap: 10px; width: 100%; padding: 14px 12px !important; height: auto !important; }
+  .navbar .logo { font-size: 22px !important; margin: 0; }
+  .navbar .nav-links { display: flex !important; flex-wrap: wrap; justify-content: center; width: 100%; gap: 4px !important; }
+  .navbar .nav-links > :is(a,button) { font-size: 12px !important; padding: 10px 8px !important; min-height: 44px; margin: 0 !important; white-space: nowrap; }
+  .landing-page .hero-section { display: grid !important; grid-template-columns: minmax(0,1fr) !important; width: 100%; min-height: 0 !important; padding: 36px 18px !important; gap: 30px !important; }
+  .landing-page :is(.hero-content,.hero-visual) { width: 100% !important; min-width: 0; max-width: 560px !important; margin: 0 auto; padding: 0 !important; text-align: center; }
+  .landing-page .hero-title { font-size: clamp(34px,8.5vw,54px) !important; line-height: 1.12; letter-spacing: -1.5px; margin: 20px 0 16px !important; overflow-wrap: break-word; }
+  .landing-page .hero-description { font-size: 15px !important; line-height: 1.7; margin: 0 auto 22px; }
+  .landing-page .hero-actions { display: flex; flex-direction: column; align-items: stretch; gap: 10px; max-width: 420px; margin: 20px auto; }
+  .landing-page :is(.hero-primary-btn,.hero-secondary-btn) { width: 100%; min-height: 48px; justify-content: center; }
+  .landing-page .hero-trust { justify-content: center; flex-wrap: wrap; gap: 10px; }
+  .landing-page .hero-mini-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; width: 100%; }
+  .landing-page .preview-card { width: 100% !important; max-width: 100% !important; min-width: 0; padding: 18px !important; margin: 0 auto; text-align: left; animation: none !important; transform: none !important; }
+  .landing-page .floating-note { display: none !important; }
+  .landing-page :is(.preview-header,.preview-welcome,.preview-stats,.preview-habits-heading,.preview-habit,.preview-streak) { min-width: 0; gap: 10px; }
+  .landing-page .preview-habit-info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .landing-page .preview-donut { width: 96px !important; height: 96px !important; flex-shrink: 0; }
+  .landing-page .preview-donut-inner { width: 76px !important; height: 76px !important; }
+  .landing-page .landing-benefits { display: grid !important; grid-template-columns: minmax(0,1fr) !important; width: calc(100% - 36px); }
+  .landing-page .benefit-item + .benefit-item { border-left: 0; border-top: 1px solid #292e38; }
+  .landing-page .landing-bottom-cta { padding: 40px 18px !important; }
+  .features-section { padding: 40px 18px !important; }
+  .features-section .features-container { display: grid !important; grid-template-columns: minmax(0,1fr) !important; width: 100%; max-width: 560px; gap: 16px; margin: 24px auto; }
+  .features-section .feature-card { width: 100% !important; min-width: 0; padding: 22px !important; }
+  .features-section .features-heading h2 { font-size: clamp(30px,7vw,48px) !important; line-height: 1.15; }
+  .pricing-page { padding: 36px 18px !important; }
+  .pricing-page .pricing-container { grid-template-columns: minmax(0,1fr) !important; max-width: 520px; gap: 30px; }
+  .pricing-page .pricing-card { min-height: 0 !important; padding: 24px 20px !important; }
+  .pricing-page .pricing-card-top { min-height: 0; }
+  .login-page { display: flex !important; flex-direction: column; width: 100%; min-height: 0; }
+  .login-page .login-visual { display: none !important; }
+  .login-page :is(.login-form-panel,.register-form-panel) { width: 100% !important; min-width: 0; padding: 32px 20px !important; }
+  .login-page :is(.login-form-container,.register-form-container) { width: 100% !important; max-width: 480px; margin: 0 auto; }
+  .login-page .login-mobile-brand { display: flex !important; }
+  .login-page .login-field input { font-size: 16px !important; width: 100%; min-width: 0; }
+  .dashboard-page { display: flex !important; flex-direction: column; width: 100%; gap: 0; }
+  .dashboard-page .dashboard-sidebar { position: static !important; flex: none !important; width: 100% !important; height: auto !important; min-height: 0 !important; padding: 12px !important; overflow: visible; }
+  .dashboard-page .dashboard-sidebar :is(.sidebar-brand,.sidebar-section-label,.sidebar-bottom,.sidebar-tip,.sidebar-footer) { display: none !important; }
+  .dashboard-page .sidebar-nav { display: flex !important; flex-direction: row !important; flex-wrap: wrap; gap: 6px; margin: 0; }
+  .dashboard-page .dashboard-sidebar .sidebar-link { flex: 1 1 auto; justify-content: center; min-height: 44px; font-size: 12px !important; padding: 8px !important; gap: 6px; }
+  .dashboard-page .dashboard-main-content { flex: none !important; width: 100% !important; margin: 0 !important; }
+  .dashboard-page .dashboard-container { width: 100%; padding: 20px 14px !important; }
+  .dashboard-page :is(.dashboard-header,.dashboard-welcome-banner,.performance-heading,.weekly-goal-top,.monthly-trend-header,.activity-chart-header) { flex-wrap: wrap; gap: 12px; }
+  .dashboard-page .dashboard-header h1 { font-size: 36px !important; }
+  .dashboard-page .welcome-banner-content h2 { font-size: 28px !important; line-height: 1.2; }
+  .dashboard-page .welcome-banner-decoration { display: none; }
+  .dashboard-page :is(.weekly-analytics,.performance-summary,.focus-timer-stats) { grid-template-columns: minmax(0,1fr) !important; }
+  .dashboard-page .stats-container { display: grid !important; grid-template-columns: repeat(2,minmax(0,1fr)) !important; gap: 10px; }
+  .dashboard-page :is(.stat-card,.analytics-card,.focus-timer-card,.weekly-goal-card,.monthly-trend-card,.activity-chart-card,.habit-performance,.dashboard-welcome-banner) { min-width: 0; max-width: 100%; padding: 16px !important; }
+  .dashboard-page :is(.week-days,.calendar-grid,.calendar-weekdays) { display: grid !important; grid-template-columns: repeat(7,minmax(0,1fr)) !important; gap: 4px !important; }
+  .dashboard-page :is(.week-day,.calendar-cell) { width: auto !important; min-width: 0 !important; padding: 6px 2px !important; font-size: 12px !important; }
+  .dashboard-page .week-day strong { font-size: 16px !important; }
+  .dashboard-page :is(.add-habit-form,.weekly-goal-editor) { flex-wrap: wrap; gap: 8px; }
+  .dashboard-page :is(.add-habit-form,.weekly-goal-editor) input { flex: 1 1 100%; width: 100%; min-width: 0; font-size: 16px; }
+  .dashboard-page .add-habit-form button { width: 100%; }
+  .dashboard-page .habit-item { flex-wrap: wrap; gap: 8px; min-width: 0; }
+  .dashboard-page .focus-timer-main { width: 100% !important; min-width: 0; padding: 12px !important; }
+  .dashboard-page .focus-timer-display { font-size: clamp(30px,9vw,56px) !important; letter-spacing: 0 !important; white-space: nowrap; }
+  .dashboard-page .focus-timer-caption { font-size: 9px; letter-spacing: 1px; }
+  .dashboard-page :is(.focus-start-btn,.focus-stop-btn) { min-width: 0 !important; width: 100%; }
+  .dashboard-page .focus-timer-main select { width: 100%; font-size: 16px; }
+  .dashboard-page :is(.focus-habit-totals,.focus-history,.performance-ranking) { padding: 12px !important; min-width: 0; }
+  .dashboard-page :is(.focus-habit-totals-heading,.focus-habit-total-info,.performance-period-filter,.performance-row) { flex-wrap: wrap; }
+  .dashboard-page .recharts-responsive-container { min-width: 0 !important; max-width: 100%; }
+}
+@media (max-width: 380px) {
+  .navbar .nav-links > :is(a,button) { padding-inline: 6px !important; font-size: 11px !important; }
+  .landing-page .preview-card { padding: 12px !important; }
+  .dashboard-page .dashboard-container { padding-inline: 10px !important; }
+}
