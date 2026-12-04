@@ -1,0 +1,91 @@
+/* Habit Detector — dashboard-only midnight / acid lime theme.
+   Loaded alongside App.css; legacy important declarations are overridden locally. */
+.dashboard-page {
+  --hd-bg: #030407;
+  --hd-panel: #101218;
+  --hd-raised: #171a21;
+  --hd-border: #292e38;
+  --hd-text: #f4f5f7;
+  --hd-muted: #a5adba;
+  --hd-lime: #d4ff24;
+  --hd-blue: #1558c9;
+  background: radial-gradient(ellipse at top right, #101b30 0%, transparent 45%), var(--hd-bg) !important;
+  color: var(--hd-text) !important;
+  color-scheme: dark;
+}
+.dashboard-page .dashboard-main-content { background: transparent !important; }
+.dashboard-page .dashboard-container { min-width: 0; }
+.dashboard-page :is(.dashboard-header h1, .dashboard-container h2, .dashboard-container h3) { color: var(--hd-text) !important; }
+.dashboard-page :is(.dashboard-subtitle, .welcome-banner-content p, .daily-insights-content p, .add-habit-heading p, .focus-timer-heading p, .analytics-card p, .monthly-trend-header p, .activity-chart-header p, .habit-performance p, .weekly-goal-card p) { color: var(--hd-muted) !important; }
+.dashboard-page :is(.dashboard-eyebrow, .welcome-eyebrow, .daily-insights-label, .focus-timer-eyebrow, .weekly-goal-eyebrow, .performance-eyebrow) { color: var(--hd-lime) !important; letter-spacing: 1.5px; }
+.dashboard-page :is(.stat-card, .progress-section, .weekly-calendar, .monthly-calendar, .add-habit-section, .daily-insights-card, .weekly-goal-card, .analytics-card, .monthly-trend-card, .activity-chart-card, .weekly-activity-chart, .weekly-activity-section, .weekly-activity-card, .weekly-activity, .habit-performance, .habit-performance-section, .habit-performance-card, .performance-card, .focus-timer-card) {
+  background: linear-gradient(145deg, #14171e, #0d0f14) !important;
+  color: var(--hd-text) !important;
+  border: 1px solid var(--hd-border) !important;
+  border-radius: 20px;
+  box-shadow: 0 12px 32px #0003;
+  box-sizing: border-box;
+  min-width: 0;
+}
+.dashboard-page :is(.dashboard-welcome-banner, .month-navigation, .calendar-header) { background: linear-gradient(120deg, #171e12, #10141e 70%) !important; border: 1px solid #354128 !important; color: var(--hd-text) !important; }
+.dashboard-page .welcome-banner-content h2 { color: var(--hd-lime) !important; }
+.dashboard-page :is(.welcome-banner-circle, .daily-insights-icon, .weekly-goal-icon, .focus-session-icon) { background: #d4ff2414 !important; color: var(--hd-lime) !important; border-color: #d4ff2440 !important; }
+.dashboard-page :is(.dashboard-date-badge, .activity-chart-badge, .focus-status) { background: #171c20 !important; border-color: var(--hd-border) !important; color: var(--hd-lime) !important; }
+.dashboard-page .stat-card { transition: transform .2s ease, border-color .2s ease; }
+.dashboard-page .stat-card:hover, .dashboard-page .analytics-card:hover { transform: translateY(-3px); border-color: #d4ff2460 !important; }
+.dashboard-page .stat-card h3 { color: var(--hd-muted) !important; }
+.dashboard-page .stat-card p { color: var(--hd-text) !important; font-variant-numeric: tabular-nums; }
+.dashboard-page .stat-card:nth-child(2) p, .dashboard-page .stat-card:last-child p { color: var(--hd-lime) !important; }
+.dashboard-page :is(.progress-bar, .weekly-goal-track, .performance-mini-track, .performance-track, .focus-habit-total-track) { background: #292e38 !important; }
+.dashboard-page :is(.progress-fill, .weekly-goal-track > div, .performance-mini-track > div, .performance-track-fill, .focus-habit-total-fill) { background: linear-gradient(90deg, #a6d900, #d4ff24) !important; }
+.dashboard-page :is(.progress-header span, .daily-insights-count strong, .weekly-goal-card .weekly-goal-percent, .analytics-streaks strong, .performance-summary-card > strong, .performance-habit-label > span, .focus-session-duration, .focus-stat strong, .focus-timer-display) { color: var(--hd-lime) !important; }
+.dashboard-page .monthly-calendar { max-width: none; width: 100%; padding: 16px; }
+.dashboard-page .calendar-weekdays > div { color: var(--hd-muted) !important; }
+.dashboard-page :is(.calendar-cell, .week-day) { background: var(--hd-raised) !important; border: 1px solid var(--hd-border) !important; color: var(--hd-text) !important; }
+.dashboard-page .week-day :is(span,strong) { color: var(--hd-text) !important; }
+.dashboard-page .calendar-cell.empty-cell { background: transparent !important; border-color: transparent !important; }
+.dashboard-page :is(.calendar-cell:not(.empty-cell), .week-day):hover { border-color: var(--hd-lime) !important; }
+.dashboard-page :is(.calendar-cell.selected-day, .week-day.selected-day) { background: var(--hd-lime) !important; border-color: var(--hd-lime) !important; color: #080b03 !important; }
+.dashboard-page :is(.calendar-cell, .week-day) .day-completed { color: var(--hd-lime) !important; }
+.dashboard-page :is(.calendar-cell.selected-day, .week-day.selected-day) :is(span,strong) { color: #080b03 !important; }
+.dashboard-page .month-navigation h2 { color: var(--hd-lime) !important; }
+.dashboard-page :is(.month-navigation button, .calendar-header button, .add-habit-form button, .focus-start-btn) { background: var(--hd-lime) !important; color: #080b03 !important; border: 1px solid var(--hd-lime) !important; font-weight: 750; box-shadow: none; }
+.dashboard-page :is(.add-habit-form input, .weekly-goal-editor input, .focus-timer-main select) { background: #090b10 !important; color: var(--hd-text) !important; border: 1px solid var(--hd-border) !important; }
+.dashboard-page :is(input,select,button,a):focus-visible { outline: 2px solid var(--hd-lime); outline-offset: 3px; }
+.dashboard-page .habit-item { background: var(--hd-panel) !important; border: 1px solid var(--hd-border) !important; color: var(--hd-text) !important; }
+.dashboard-page .habit-item:hover { border-color: #d4ff2460 !important; }
+.dashboard-page .habit-item.completed-habit { background: #192112 !important; border-color: #d4ff2450 !important; }
+.dashboard-page .habit-item strong { color: var(--hd-text) !important; overflow-wrap: anywhere; }
+.dashboard-page .habit-item input[type=checkbox] { accent-color: var(--hd-lime); }
+.dashboard-page :is(.habit-edit-btn, .weekly-goal-card button) { background: #202b19 !important; color: var(--hd-lime) !important; border: 1px solid #d4ff2440 !important; }
+.dashboard-page :is(.habit-delete-btn, .focus-stop-btn) { background: #321b22 !important; color: #ffabb5 !important; border: 1px solid #64333e !important; }
+.dashboard-page .dashboard-sidebar { background: #080a0e !important; border-color: var(--hd-border) !important; }
+.dashboard-page .dashboard-sidebar :is(.sidebar-brand-icon,.sidebar-avatar) { background: var(--hd-lime) !important; color: #080b03 !important; }
+.dashboard-page .dashboard-sidebar :is(.sidebar-icon,.sidebar-tip-icon) { color: var(--hd-lime) !important; }
+.dashboard-page .dashboard-sidebar :is(.sidebar-brand span,.sidebar-section-label,.sidebar-footer span,p) { color: var(--hd-muted) !important; }
+.dashboard-page .dashboard-sidebar .sidebar-link { color: var(--hd-muted) !important; }
+.dashboard-page .dashboard-sidebar .sidebar-link:is(:hover,.active) { color: var(--hd-lime) !important; background: #d4ff2410 !important; border-color: #d4ff2435 !important; }
+.dashboard-page :is(.sidebar-tip,.performance-summary-card,.performance-ranking,.focus-stat,.focus-session-row,.focus-habit-total-item,.focus-timer-main,.focus-history,.focus-habit-totals) { background: #0b0e13 !important; border-color: var(--hd-border) !important; }
+.dashboard-page :is(.focus-stat span,.focus-session-details span,.focus-habit-total-info span,.performance-summary-card > span,.performance-summary-card small,.performance-habit-info small) { color: var(--hd-muted) !important; }
+.dashboard-page .focus-timer-display { font-variant-numeric: tabular-nums; letter-spacing: -2px; }
+.dashboard-page .focus-start-btn:disabled { opacity: .45; cursor: not-allowed; }
+.dashboard-page .focus-status-dot { background: var(--hd-muted) !important; }
+.dashboard-page .focus-status.is-running .focus-status-dot { background: var(--hd-lime) !important; }
+.dashboard-page .performance-period-filter { background: #090b10 !important; border-color: var(--hd-border) !important; }
+.dashboard-page .performance-period-filter button.selected { background: var(--hd-lime) !important; color: #080b03 !important; border-color: var(--hd-lime) !important; }
+.dashboard-page .performance-rank { background: #d4ff2410 !important; color: var(--hd-lime) !important; border-color: #d4ff2435 !important; }
+.dashboard-page .recharts-cartesian-axis-tick-value { fill: var(--hd-muted) !important; }
+.dashboard-page .recharts-cartesian-grid line { stroke: var(--hd-border) !important; }
+.dashboard-page .recharts-bar-rectangle, .dashboard-page .recharts-bar-rectangle path { fill: var(--hd-lime) !important; }
+.dashboard-page .monthly-trend-card .recharts-line-curve { stroke: var(--hd-lime) !important; }
+.dashboard-page .recharts-default-tooltip { background: var(--hd-panel) !important; color: var(--hd-text) !important; border-color: var(--hd-border) !important; }
+@media (max-width: 600px) {
+  .dashboard-page .monthly-calendar { padding: 8px; }
+  .dashboard-page .month-navigation { gap: 8px; padding: 12px !important; }
+  .dashboard-page .month-navigation button { padding: 8px !important; font-size: 11px; }
+  .dashboard-page .month-navigation h2 { font-size: 16px !important; }
+  .dashboard-page .weekly-analytics { grid-template-columns: minmax(0,1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-page *, .dashboard-page *::before, .dashboard-page *::after { animation: none !important; transition: none !important; }
+}

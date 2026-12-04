@@ -1,7 +1,9 @@
-
 import { useEffect, useState } from 'react'
 import {
   getFocusSessions,
+  getActiveFocusSession,
+  createActiveFocusSession,
+  completeFocusSession,
   createFocusSession,
 } from '../lib/focusSessions'
 
@@ -9,7 +11,16 @@ function FocusTimer({ habits, userId }) {
   const storageKey = `focusTimer_${userId || 'guest'}`
 
   const [selectedHabitId, setSelectedHabitId] = useState('')
+  const [sessions, setSessions] = useState([])
+  const [activeSession, setActiveSession] = useState(null)
 
+  const [elapsedSeconds, setElapsedSeconds] = useState(0)
+  const [sessionsLoading, setSessionsLoading] = useState(true)
+  const [sessionsError, setSessionsError] = useState('')
+  const [startingSession, setStartingSession] = useState(false)
+  const [savingSession, setSavingSession] = useState(false)
+
+  // Read older localStorage data for one-time migration.
   const [legacyData] = useState(() => {
     try {
       const saved = localStorage.getItem(storageKey)
@@ -19,48 +30,11 @@ function FocusTimer({ habits, userId }) {
     }
   })
 
-  const [sessions, setSessions] = useState([])
-  const [activeSession, setActiveSession] = useState(
-    legacyData.activeSession || null
-  )
-
-  const [elapsedSeconds, setElapsedSeconds] = useState(0)
-  const [sessionsLoading, setSessionsLoading] = useState(true)
-  const [sessionsError, setSessionsError] = useState('')
-  const [savingSession, setSavingSession] = useState(false)
-
-  // Select the first habit by default.
-  useEffect(() => {
-    if (habits.length > 0 && !selectedHabitId && !activeSession) {
-      setSelectedHabitId(String(habits[0].id))
-    }
-  }, [habits, selectedHabitId, activeSession])
-
-  // Keep timer accurate, including after refresh.
-  useEffect(() => {
-    if (!activeSession) {
-      setElapsedSeconds(0)
-      return
-    }
-
-    const updateTimer = () => {
-      const elapsed = Math.floor(
-        (Date.now() - new Date(activeSession.startTime).getTime()) / 1000
-      )
-
-      setElapsedSeconds(Math.max(0, elapsed))
-    }
-
-    updateTimer()
-
-    const interval = setInterval(updateTimer, 1000)
-
-    return () => clearInterval(interval)
-  }, [activeSession])
-
-  // Load sessions from Supabase and migrate old local sessions.
+  // Load completed and active sessions from Supabase.
   useEffect(() => {
     if (!userId) {
+      setSessions([])
+      setActiveSession(null)
       setSessionsLoading(false)
       return
     }
@@ -72,6 +46,7 @@ function FocusTimer({ habits, userId }) {
         setSessionsLoading(true)
         setSessionsError('')
 
+        // Migrate older completed sessions from localStorage.
         const migrationKey = `${storageKey}_migrated_sessions`
 
         let migratedIds = []
@@ -88,7 +63,6 @@ function FocusTimer({ habits, userId }) {
           ? legacyData.sessions
           : []
 
-        // Migrate old sessions without repeatedly importing them.
         for (let index = 0; index < oldSessions.length; index++) {
           const session = oldSessions[index]
           const legacyId = String(session.id || `legacy-${index}`)
@@ -105,9 +79,29 @@ function FocusTimer({ habits, userId }) {
           )
         }
 
+        // Retrieve the active session from Supabase.
+        let savedActiveSession = await getActiveFocusSession(userId)
+
+        // Migrate an older locally stored active session if necessary.
+        if (!savedActiveSession && legacyData.activeSession) {
+          try {
+            savedActiveSession = await createActiveFocusSession(
+              legacyData.activeSession,
+              userId
+            )
+          } catch (error) {
+            // Another device or tab may have created it already.
+            savedActiveSession = await getActiveFocusSession(userId)
+
+            if (!savedActiveSession) throw error
+          }
+        }
+
+        // Retrieve completed sessions.
         const savedSessions = await getFocusSessions(userId)
 
         if (!cancelled) {
+          setActiveSession(savedActiveSession)
           setSessions(savedSessions)
         }
       } catch (error) {
@@ -132,13 +126,34 @@ function FocusTimer({ habits, userId }) {
     }
   }, [userId, storageKey, legacyData])
 
-  // Preserve the active timer across refreshes.
+  // Automatically select the first habit when no timer is running.
   useEffect(() => {
-    localStorage.setItem(
-      storageKey,
-      JSON.stringify({ activeSession })
-    )
-  }, [storageKey, activeSession])
+    if (habits.length > 0 && !selectedHabitId && !activeSession) {
+      setSelectedHabitId(String(habits[0].id))
+    }
+  }, [habits, selectedHabitId, activeSession])
+
+  // Keep elapsed time accurate using the database start time.
+  useEffect(() => {
+    if (!activeSession) {
+      setElapsedSeconds(0)
+      return
+    }
+
+    const updateTimer = () => {
+      const elapsed = Math.floor(
+        (Date.now() - new Date(activeSession.startTime).getTime()) / 1000
+      )
+
+      setElapsedSeconds(Math.max(0, elapsed))
+    }
+
+    updateTimer()
+
+    const interval = setInterval(updateTimer, 1000)
+
+    return () => clearInterval(interval)
+  }, [activeSession])
 
   function formatDuration(totalSeconds) {
     const seconds = Math.max(0, Math.floor(totalSeconds))
@@ -163,7 +178,8 @@ function FocusTimer({ habits, userId }) {
     return `${minutes}m`
   }
 
-  function startTimer() {
+  // Start a timer and immediately create its database record.
+  async function startTimer() {
     if (!selectedHabitId) {
       alert('Please create or select a habit first.')
       return
@@ -174,19 +190,53 @@ function FocusTimer({ habits, userId }) {
       return
     }
 
+    if (sessionsLoading || startingSession || activeSession) return
+
     const habit = habits.find(
       (item) => String(item.id) === selectedHabitId
     )
 
     if (!habit) return
 
-    setActiveSession({
-      habitId: String(habit.id),
-      habitName: habit.name,
-      startTime: new Date().toISOString(),
-    })
+    try {
+      setStartingSession(true)
+      setSessionsError('')
+
+      const newSession = await createActiveFocusSession(
+        {
+          habitId: String(habit.id),
+          habitName: habit.name,
+          startTime: new Date().toISOString(),
+        },
+        userId
+      )
+
+      setActiveSession(newSession)
+    } catch (error) {
+      console.error('Could not start focus session:', error)
+
+      // Check whether another tab or device already started a session.
+      try {
+        const existingSession = await getActiveFocusSession(userId)
+
+        if (existingSession) {
+          setActiveSession(existingSession)
+          alert('An active timer was found and has been resumed.')
+        } else {
+          alert(
+            'Could not start the timer. Please try again.'
+          )
+        }
+      } catch (loadError) {
+        console.error('Could not retrieve active session:', loadError)
+        alert('Could not start the timer. Please try again.')
+      }
+    } finally {
+      setStartingSession(false)
+    }
   }
 
+  // Stop the timer by updating the same database record.
   async function stopTimer() {
     if (!activeSession || savingSession) return
 
@@ -196,6 +246,7 @@ function FocusTimer({ habits, userId }) {
     }
 
     const endTime = new Date()
+
     const startTime = new Date(activeSession.startTime)
 
     const durationSeconds = Math.max(
@@ -205,19 +256,14 @@ function FocusTimer({ habits, userId }) {
       )
     )
 
-    const completedSession = {
-      habitId: activeSession.habitId,
-      habitName: activeSession.habitName,
-      startTime: activeSession.startTime,
-      endTime: endTime.toISOString(),
-      durationSeconds,
-    }
-
     try {
       setSavingSession(true)
+      setSessionsError('')
 
-      const savedSession = await createFocusSession(
-        completedSession,
+      const savedSession = await completeFocusSession(
+        activeSession.id,
+        endTime.toISOString(),
+        durationSeconds,
         userId
       )
 
@@ -228,17 +274,16 @@ function FocusTimer({ habits, userId }) {
 
       setActiveSession(null)
     } catch (error) {
-      console.error('Could not save focus session:', error)
+      console.error('Could not complete focus session:', error)
 
       alert(
-        'Could not save your session. Your timer is still running. Please try again.'
+        'Could not save your session. Your timer is still active. Please try again.'
       )
     } finally {
       setSavingSession(false)
     }
   }
 
-  // Check whether a session started today.
   function isToday(timestamp) {
     const date = new Date(timestamp)
     const today = new Date()
@@ -251,7 +296,7 @@ function FocusTimer({ habits, userId }) {
   )
 
   const todaySeconds = todaySessions.reduce(
-    (total, session) => total + session.durationSeconds,
+    (total, session) => total + (session.durationSeconds || 0),
     0
   )
 
@@ -269,7 +314,7 @@ function FocusTimer({ habits, userId }) {
           String(session.habitId) === String(habit.id)
       )
       .reduce(
-        (total, session) => total + session.durationSeconds,
+        (total, session) => total + (session.durationSeconds || 0),
         0
       )
 
@@ -306,7 +351,11 @@ function FocusTimer({ habits, userId }) {
 
         <div className={`focus-status ${activeSession ? 'is-running' : ''}`}>
           <span className="focus-status-dot"></span>
-          {activeSession ? 'TIMER RUNNING' : 'READY TO FOCUS'}
+          {sessionsLoading
+            ? 'LOADING TIMER'
+            : activeSession
+              ? 'TIMER RUNNING'
+              : 'READY TO FOCUS'}
         </div>
       </div>
 
@@ -319,7 +368,7 @@ function FocusTimer({ habits, userId }) {
           id="focus-habit-select"
           value={activeSession ? activeSession.habitId : selectedHabitId}
           onChange={(event) => setSelectedHabitId(event.target.value)}
-          disabled={Boolean(activeSession)}
+          disabled={Boolean(activeSession) || sessionsLoading}
         >
           <option value="">Select a habit</option>
 
@@ -350,9 +399,17 @@ function FocusTimer({ habits, userId }) {
               type="button"
               className="focus-start-btn"
               onClick={startTimer}
-              disabled={habits.length === 0 || !userId}
+              disabled={
+                habits.length === 0 ||
+                !userId ||
+                sessionsLoading ||
+                startingSession ||
+                Boolean(sessionsError)
+              }
             >
-              ▶ Start Focusing
+              {startingSession
+                ? 'Starting Timer...'
+                : '▶ Start Focusing'}
             </button>
           ) : (
             <button
@@ -361,7 +418,9 @@ function FocusTimer({ habits, userId }) {
               onClick={stopTimer}
               disabled={savingSession}
             >
-              {savingSession ? 'Saving Session...' : '■ Stop & Save Session'}
+              {savingSession
+                ? 'Saving Session...'
+                : '■ Stop & Save Session'}
             </button>
           )}
         </div>
@@ -438,12 +497,6 @@ function FocusTimer({ habits, userId }) {
         )}
       </div>
 
-      {sessionsLoading && (
-        <p className="focus-empty-message">
-          Loading your saved focus sessions...
-        </p>
-      )}
-
       {sessionsError && (
         <p className="focus-empty-message">
           {sessionsError}
@@ -481,7 +534,9 @@ function FocusTimer({ habits, userId }) {
                         month: 'short',
                       }
                     )}
+
                     {' · '}
+
                     {new Date(session.startTime).toLocaleTimeString(
                       'en-IN',
                       {
@@ -489,7 +544,9 @@ function FocusTimer({ habits, userId }) {
                         minute: '2-digit',
                       }
                     )}
+
                     {' – '}
+
                     {new Date(session.endTime).toLocaleTimeString(
                       'en-IN',
                       {
