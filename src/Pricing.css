@@ -1,0 +1,51 @@
+/* Habit Detector — pricing theme. Load after App.css. */
+.pricing-page {
+  --pricing-lime: #d4ff24;
+  --pricing-muted: #a6abb5;
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 80px 24px 64px;
+  color: #f5f6f8;
+  background: radial-gradient(ellipse at 50% 0%, #1558c926, transparent 48%), #030407;
+}
+.pricing-page *, .pricing-page *::before, .pricing-page *::after { box-sizing: border-box; }
+.pricing-page .pricing-hero { max-width: 760px; margin: 0 auto 64px; text-align: center; }
+.pricing-page .pricing-eyebrow { display: inline-block; padding: 9px 16px; border: 1px solid #d4ff2440; border-radius: 999px; background: #d4ff240d; color: var(--pricing-lime); font-size: 11px; font-weight: 800; letter-spacing: 1.5px; }
+.pricing-page .pricing-hero h1 { margin: 22px 0 16px; color: #f5f6f8; font-size: clamp(34px, 5vw, 60px); line-height: 1.12; letter-spacing: -2px; }
+.pricing-page .pricing-hero h1 span { color: var(--pricing-lime); background: none; -webkit-text-fill-color: currentColor; }
+.pricing-page .pricing-hero > p { margin: 0 auto; max-width: 560px; color: var(--pricing-muted); font-size: 16px; line-height: 1.8; }
+.pricing-page .pricing-container { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 24px; width: min(1120px, 100%); margin: 0 auto; }
+.pricing-page .pricing-card { position: relative; display: flex; flex-direction: column; min-width: 0; width: 100%; padding: 32px 26px 24px; border: 1px solid #292e38; border-radius: 22px; background: linear-gradient(150deg, #111620, #090b10); box-shadow: 0 14px 36px #0005; overflow: visible; transform: none; transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; animation: habitPricingEnter .5s ease both; }
+.pricing-page .pricing-card:nth-child(2) { animation-delay: .08s; }
+.pricing-page .pricing-card:nth-child(3) { animation-delay: .16s; }
+.pricing-page .pricing-card:hover { transform: translateY(-5px); border-color: #d4ff2480; box-shadow: 0 18px 40px #0008; }
+.pricing-page .pricing-card.featured-plan { border: 1px solid var(--pricing-lime); background: radial-gradient(ellipse at top, #d4ff2415, transparent 60%), #10150d; box-shadow: 0 0 32px #d4ff2412; }
+.pricing-page .popular-badge { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); padding: 8px 16px; border-radius: 999px; background: var(--pricing-lime); color: #030407; font-size: 10px; font-weight: 800; letter-spacing: 1px; white-space: nowrap; }
+.pricing-page .pricing-card-top { min-height: 132px; background: transparent; border: 0; box-shadow: none; padding: 0; }
+.pricing-page .plan-label { color: var(--pricing-lime); font-size: 11px; font-weight: 800; letter-spacing: 1.4px; }
+.pricing-page .pricing-card h2 { margin: 12px 0 9px; color: #f5f6f8; font-size: 27px; }
+.pricing-page .pricing-card .plan-description { margin: 0; color: var(--pricing-muted); font-size: 14px; line-height: 1.65; }
+.pricing-page .plan-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin: 18px 0 24px; }
+.pricing-page .price-amount { color: #f5f6f8; font-size: clamp(36px, 4vw, 48px); font-weight: 800; letter-spacing: -2px; }
+.pricing-page .featured-plan .price-amount { color: var(--pricing-lime); }
+.pricing-page .price-period { color: var(--pricing-muted); font-size: 13px; }
+.pricing-page .pricing-divider { height: 1px; background: #ffffff18; }
+.pricing-page .pricing-card .features-included { margin: 22px 0 16px; color: #f5f6f8; font-size: 13px; font-weight: 700; }
+.pricing-page .pricing-card .plan-features { display: flex; flex: 1; flex-direction: column; gap: 15px; margin: 0 0 28px; padding: 0; list-style: none; }
+.pricing-page .plan-features li { display: flex; align-items: flex-start; gap: 10px; color: #c9cdd5; font-size: 14px; line-height: 1.5; }
+.pricing-page .plan-features .feature-check { display: grid; place-items: center; flex-shrink: 0; width: 21px; height: 21px; border-radius: 50%; background: #d4ff2415; color: var(--pricing-lime); font-size: 12px; font-weight: 800; }
+.pricing-page .pricing-card .pricing-button { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 50px; padding: 12px 16px; border: 1px solid #353c48; border-radius: 12px; background: #1b2029; color: #f5f6f8; text-decoration: none; font-size: 14px; font-weight: 700; box-shadow: none; transition: background .2s ease, transform .2s ease; }
+.pricing-page .pricing-card .pricing-button:hover { background: #252d39; border-color: var(--pricing-lime); transform: translateY(-2px); }
+.pricing-page .featured-plan .pricing-button-primary { background: var(--pricing-lime); border-color: var(--pricing-lime); color: #030407; }
+.pricing-page .featured-plan .pricing-button-primary:hover { background: #e4ff78; color: #030407; }
+.pricing-page .featured-plan .pricing-button-primary span { color: inherit; }
+.pricing-page .pricing-button:focus-visible { outline: 2px solid var(--pricing-lime); outline-offset: 4px; }
+.pricing-page .pricing-card .pricing-footnote { margin: 12px 0 0; color: var(--pricing-muted); font-size: 11px; text-align: center; }
+.pricing-page .pricing-card:not(:has(.pricing-footnote))::after { content: ''; display: block; height: 25px; flex-shrink: 0; }
+.pricing-page .pricing-note { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 42px auto 0; text-align: center; }
+.pricing-page .pricing-note > span { color: var(--pricing-lime); }
+.pricing-page .pricing-note p { margin: 0; color: var(--pricing-muted); font-size: 14px; line-height: 1.6; }
+@keyframes habitPricingEnter { from { opacity: 0; translate: 0 12px; } to { opacity: 1; translate: 0 0; } }
+@media (max-width: 950px) { .pricing-page .pricing-container { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 20px; } }
+@media (max-width: 650px) { .pricing-page { padding: 52px 18px; } .pricing-page .pricing-container { grid-template-columns: 1fr; max-width: 440px; } .pricing-page .pricing-card { padding: 28px 22px; } .pricing-page .pricing-card-top { min-height: auto; } .pricing-page .pricing-hero { margin-bottom: 42px; } }
+@media (prefers-reduced-motion: reduce) { .pricing-page *, .pricing-page *::before, .pricing-page *::after { animation: none !important; transition: none !important; } }
