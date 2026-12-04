@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
@@ -12,59 +11,72 @@ function Register() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [message, setMessage] = useState('')
   const [emailError, setEmailError] = useState('')
+  const [loading, setLoading] = useState(false)
 
   const isValidEmail = (email) => {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
-}
-
-
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+  }
 
   const handleSubmit = async (e) => {
-  e.preventDefault()
+    e.preventDefault()
 
-   setEmailError('')
-  setMessage('')
+    if (loading) return
 
-  if (!isValidEmail(email)) {
-    setEmailError('Email is not valid. Please enter a valid email address.')
-    return
+    setEmailError('')
+    setMessage('')
+
+    if (!name.trim()) {
+      setMessage('Please enter your full name.')
+      return
+    }
+
+    if (!isValidEmail(email)) {
+      setEmailError('Please enter a valid email address.')
+      return
+    }
+
+    if (password.length < 8) {
+      setMessage('Password must be at least 8 characters long.')
+      return
+    }
+
+    if (password !== confirmPassword) {
+      setMessage('Passwords do not match.')
+      return
+    }
+
+    setLoading(true)
+    setMessage('Creating your account...')
+
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email: email.trim(),
+        password,
+        options: {
+          data: {
+            full_name: name.trim(),
+          },
+        },
+      })
+
+      if (error) {
+        setMessage(error.message)
+        return
+      }
+
+      if (data.session) {
+        setMessage('Account created successfully! You can now open your dashboard.')
+      } else {
+        setMessage(
+          'Please check your email to confirm your account, then log in.'
+        )
+      }
+    } catch {
+      setMessage('Something went wrong. Please try again.')
+    } finally {
+      setLoading(false)
+    }
   }
-
-  if (password.length < 8) {
-    setMessage('Password must be at least 8 characters long.')
-    return
-  }
-
-  if (password !== confirmPassword) {
-    setMessage('Passwords do not match.')
-    return
-  }
-
-  setMessage('Creating your account...')
-
-  const { data, error } = await supabase.auth.signUp({
-    email: email.trim(),
-    password,
-    options: {
-      data: {
-        full_name: name.trim(),
-      },
-    },
-  })
-
-  if (error) {
-    setMessage(error.message)
-    return
-  }
-
-  if (data.session) {
-    setMessage('Account created successfully! You can now log in.')
-  } else {
-    setMessage(
-      'Account created! Please check your email to confirm your account, then log in.'
-    )
-  }
-}
 
   return (
     <main className="login-page register-page">
@@ -75,7 +87,9 @@ function Register() {
         </Link>
 
         <div className="login-visual-content">
-          <span className="login-eyebrow">A BETTER ROUTINE STARTS TODAY</span>
+          <span className="login-eyebrow">
+            A BETTER ROUTINE STARTS TODAY
+          </span>
 
           <h1>
             Your goals.
@@ -111,57 +125,81 @@ function Register() {
             <span>Habit Detector</span>
           </div>
 
-          <span className="login-form-eyebrow">GET STARTED FOR FREE</span>
+          <span className="login-form-eyebrow">
+            GET STARTED FOR FREE
+          </span>
+
           <h2>Create your account</h2>
+
           <p className="login-form-description">
             Set up your account and begin your habit-building journey.
           </p>
 
-          <form className="login-form register-form" onSubmit={handleSubmit}>
+          <form
+            className="login-form register-form"
+            onSubmit={handleSubmit}
+          >
             <div className="login-field">
               <label htmlFor="register-name">Full name</label>
+
               <input
                 id="register-name"
+                name="name"
                 type="text"
                 placeholder="Enter your full name"
                 value={name}
                 onChange={(event) => {
-                   setEmail(event.target.value)
-                   setEmailError('')
-                   setMessage('')
-                 }}
+                  setName(event.target.value)
+                  setMessage('')
+                }}
                 autoComplete="name"
+                autoCapitalize="words"
+                enterKeyHint="next"
                 required
                 maxLength={80}
               />
             </div>
 
             <div className="login-field">
-              <label htmlFor="register-email">Email address</label>
+              <label htmlFor="register-email">
+                Email address
+              </label>
+
               <input
                 id="register-email"
+                name="email"
                 type="email"
+                inputMode="email"
                 placeholder="you@example.com"
                 value={email}
                 onChange={(event) => {
                   setEmail(event.target.value)
+                  setEmailError('')
                   setMessage('')
                 }}
                 autoComplete="email"
+                autoCapitalize="none"
+                spellCheck={false}
+                enterKeyHint="next"
                 required
               />
+
               {emailError && (
-                  <p className="field-error" role="alert">
+                <p className="field-error" role="alert">
                   {emailError}
-              </p>
-               )}
+                </p>
+              )}
             </div>
 
             <div className="login-field">
-              <label htmlFor="register-password">Password</label>
+              <label htmlFor="register-password">
+                Password
+              </label>
+
               <div className="login-password-wrapper">
                 <input
                   id="register-password"
+                  name="password"
                   type={showPassword ? 'text' : 'password'}
                   placeholder="At least 8 characters"
                   value={password}
@@ -170,6 +208,9 @@ function Register() {
                     setMessage('')
                   }}
                   autoComplete="new-password"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  enterKeyHint="next"
                   minLength={8}
                   required
                 />
@@ -178,7 +219,9 @@ function Register() {
                   type="button"
                   className="login-show-password"
                   onClick={() => setShowPassword(!showPassword)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-label={
+                    showPassword ? 'Hide password' : 'Show password'
+                  }
                 >
                   {showPassword ? 'Hide' : 'Show'}
                 </button>
@@ -186,10 +229,14 @@ function Register() {
             </div>
 
             <div className="login-field">
-              <label htmlFor="register-confirm-password">Confirm password</label>
+              <label htmlFor="register-confirm-password">
+                Confirm password
+              </label>
+
               <div className="login-password-wrapper">
                 <input
                   id="register-confirm-password"
+                  name="confirmPassword"
                   type={showConfirmPassword ? 'text' : 'password'}
                   placeholder="Enter your password again"
                   value={confirmPassword}
@@ -198,15 +245,23 @@ function Register() {
                     setMessage('')
                   }}
                   autoComplete="new-password"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  enterKeyHint="done"
+                  minLength={8}
                   required
                 />
 
                 <button
                   type="button"
                   className="login-show-password"
-                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                  onClick={() =>
+                    setShowConfirmPassword(!showConfirmPassword)
+                  }
                   aria-label={
-                    showConfirmPassword ? 'Hide confirmation' : 'Show confirmation'
+                    showConfirmPassword
+                      ? 'Hide confirmation'
+                      : 'Show confirmation'
                   }
                 >
                   {showConfirmPassword ? 'Hide' : 'Show'}
@@ -214,8 +269,13 @@ function Register() {
               </div>
             </div>
 
-            <button type="submit" className="login-submit-button">
-              Create account <span>→</span>
+            <button
+              type="submit"
+              className="login-submit-button"
+              disabled={loading}
+            >
+              {loading ? 'Creating account...' : 'Create account'}
+              {!loading && <span>→</span>}
             </button>
 
             {message && (
