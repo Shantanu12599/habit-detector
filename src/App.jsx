@@ -4,6 +4,7 @@ import './Dashboard.css'
 import './Pricing.css'
 import './Responsive.css'
 import './Legal.css'
+import Footer from './components/Footer'
 
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 
@@ -51,7 +52,7 @@ function App() {
             }
           />
         </Routes>
-
+         <Footer />
       </AuthProvider>
     </BrowserRouter>
   )
