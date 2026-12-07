@@ -1,46 +1,60 @@
+
 import './App.css'
 import './Dashboard.css'
 import './Pricing.css'
 import './Responsive.css'
-import { BrowserRouter, Routes, Route, Link } from 'react-router-dom'
+import './Legal.css'
+
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
+
 import Home from './pages/Home'
 import Login from './pages/Login'
 import Features from './pages/Features'
 import Pricing from './pages/Pricing'
 import Dashboard from './pages/Dashboard'
 import Register from './pages/Register'
+import Privacy from './pages/Privacy'
+import Terms from './pages/Terms'
+
 import { AuthProvider } from './context/AuthContext'
 import ProtectedRoute from './components/ProtectedRoute'
-import { useAuth } from './context/AuthContext'
 import Navbar from './components/Navbar'
 
 function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
 
+        <Navbar />
 
-return (
-  <BrowserRouter>
-   <AuthProvider>
+        <Routes>
+          <Route path="/" element={<Home />} />
 
-<Navbar />
+          <Route path="/features" element={<Features />} />
 
-<Routes>
-  <Route path="/" element={<Home />} />
-  <Route path="/features" element={<Features />} />
-  <Route path="/pricing" element={<Pricing />} />
-  <Route path="/login" element={<Login />} />
-  <Route
-  path="/dashboard"
-  element={
-    <ProtectedRoute>
-      <Dashboard />
-    </ProtectedRoute>
-  }
-/>
-  <Route path="/register" element={<Register />} />
-</Routes>
-   </AuthProvider>
-  </BrowserRouter>
-)
+          <Route path="/pricing" element={<Pricing />} />
+
+          <Route path="/login" element={<Login />} />
+
+          <Route path="/register" element={<Register />} />
+
+          <Route path="/privacy" element={<Privacy />} />
+
+          <Route path="/terms" element={<Terms />} />
+
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <Dashboard />
+              </ProtectedRoute>
+            }
+          />
+        </Routes>
+
+      </AuthProvider>
+    </BrowserRouter>
+  )
 }
 
 export default App
